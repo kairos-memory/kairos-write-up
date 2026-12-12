@@ -1,0 +1,26 @@
+/* Quick start and API pages: same text styles as the case study */
+.doc > p, .doc > ul, .doc > ol, .doc > h3, .doc > .code { max-width: 66ch; }
+.doc > h2 { margin-top: 64px; scroll-margin-top: 24px; }
+.doc > h2:first-of-type { margin-top: 28px; }
+.doc-lede { font-size: 19px; line-height: 1.55; color: var(--ink-strong); margin-top: 0; }
+.doc .code { white-space: pre; overflow-x: auto; overflow-wrap: normal; }
+.doc-table td:first-child { width: auto; white-space: nowrap; }
+.doc-table code { font-size: 0.92em; }
+.doc-table td code, .doc-table th code { background: none; border: 0; padding: 0; }
+
+/* endpoint header: METHOD /path  description */
+.doc-ep {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px;
+  margin: 40px 0 10px; padding-top: 16px; border-top: 1.5px solid var(--ink-strong); max-width: none !important;
+}
+.doc-method {
+  font: 600 11.5px var(--mono); letter-spacing: 0.06em; padding: 3px 7px; border-radius: 4px;
+  border: 1.2px solid var(--ink-strong); color: var(--ink-strong);
+}
+.doc-ep .doc-path { font: 600 15px var(--mono); color: var(--ink-strong); background: none; border: 0; padding: 0; }
+.doc-ep-desc { color: var(--muted); font-size: 15px; }
+
+@media (max-width: 700px) {
+  .doc-table td:first-child { white-space: normal; }
+}
+.doc p code, .doc li code, .doc td code { overflow-wrap: anywhere; }

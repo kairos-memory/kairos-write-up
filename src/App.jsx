@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import Home from './Home.jsx'
-import CaseStudy from './CaseStudy.jsx'
+import CaseStudy, { TOC } from './CaseStudy.jsx'
+import DocPage from './DocPage.jsx'
+import { QUICK_START, API } from './docs/data.js'
 import './minimal.css'
 
 // Minimal look in light or dark. Each page has two kinds of region:
@@ -10,8 +12,16 @@ const THEMES = {
   dark: { hero: 'tone-min-dark', read: 'tone-min-dark', min: true, dark: true },
 }
 
-function pageFromHash() {
-  return window.location.hash === '#case-study' ? 'case-study' : 'home'
+// Routes: #home, #case-study (chapter 1), #case-study/<chapter id>, #quick-start, #api
+function routeFromHash() {
+  const h = window.location.hash.replace(/^#\/?/, '')
+  if (h === 'quick-start') return { page: 'quick-start' }
+  if (h === 'api') return { page: 'api' }
+  if (h === 'case-study' || h.startsWith('case-study/')) {
+    const id = h.split('/')[1]
+    return { page: 'case-study', section: TOC.some((t) => t.id === id) ? id : TOC[0].id }
+  }
+  return { page: 'home' }
 }
 
 function loadTheme() {
@@ -23,12 +33,13 @@ function loadTheme() {
 }
 
 export default function App() {
-  const [page, setPage] = useState(pageFromHash)
+  const [route, setRoute] = useState(routeFromHash)
+  const page = route.page
   const [theme, setTheme] = useState(loadTheme)
 
   useEffect(() => {
     const onHash = () => {
-      setPage(pageFromHash())
+      setRoute(routeFromHash())
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', onHash)
@@ -46,9 +57,10 @@ export default function App() {
   return (
     <div className={`look-min${tones.dark ? ' look-min-dark' : ''} page-${page}`}>
       <MinNav page={page} tone={tones.hero} dark={tones.dark} onToggleTheme={toggleTheme} />
-      {page === 'home'
-        ? <Home tones={tones} layout="bleed" />
-        : <CaseStudy tones={tones} />}
+      {page === 'home' && <Home tones={tones} layout="bleed" />}
+      {page === 'case-study' && <CaseStudy tones={tones} section={route.section} />}
+      {page === 'quick-start' && <DocPage key="qs" tones={tones} doc={{ ...QUICK_START, route: 'quick-start' }} />}
+      {page === 'api' && <DocPage key="api" tones={tones} doc={{ ...API, route: 'api' }} />}
       <footer className={`region footer ${tones.hero} ${page === 'home' ? 'lay-bleed' : ''}`}>
         <div className="wrap">
           <span>Kairos is open source and self-hosted.</span>
@@ -60,12 +72,17 @@ export default function App() {
 
 // Minimal look: one small floating bar instead of a top nav.
 function MinNav({ page, tone, dark, onToggleTheme }) {
+  const link = (href, id, label) => (
+    <a href={href} aria-current={page === id ? 'page' : undefined}>{label}</a>
+  )
   return (
     <nav className={`min-pill ${tone}`} aria-label="Main">
       <a href="#home" className="min-here">
-        <Mark size={14} /> Kairos{page === 'case-study' ? ' / Case study' : ''}
+        <Mark size={14} /> Kairos
       </a>
-      {page === 'case-study' ? <a href="#home">Home</a> : <a href="#case-study">Case study</a>}
+      {link('#case-study', 'case-study', 'Case study')}
+      {link('#quick-start', 'quick-start', 'Quick start')}
+      {link('#api', 'api', 'API')}
       <a href="https://github.com/kairos-memory/kairos">GitHub</a>
       <button type="button" className="theme-toggle" onClick={onToggleTheme} aria-pressed={dark} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
         {dark ? <SunIcon /> : <MoonIcon />}

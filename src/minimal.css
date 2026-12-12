@@ -189,3 +189,10 @@
 .look-min .prose h3 { font-size: 17px; letter-spacing: 0.03em; margin: 48px 0 12px; }
 .look-min .prose h4 { font-size: 14px; color: var(--ink-strong); margin: 32px 0 8px; }
 .prose .code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.min-pill a[aria-current='page'] { color: var(--ink-strong); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 520px) { .min-pill { gap: 0; } .min-pill a { padding: 8px 6px; } }
+.min-pill a, .min-pill button { white-space: nowrap; }
+@media (max-width: 520px) {
+  .min-pill { font-size: 11px; padding: 4px 6px; left: 6px; right: 6px; justify-content: space-between; }
+  .min-pill a { padding: 8px 4px; }
+}

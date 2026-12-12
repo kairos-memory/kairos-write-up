@@ -81,3 +81,12 @@
   .dd-table td { border: 0; padding: 0 0 8px; }
   .dd-table td:not(:first-child)::before { content: attr(data-label); display: block; font: 500 11px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
 }
+/* Previous / Next between chapters */
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 72px 0 24px; padding-top: 20px; border-top: 1.5px solid var(--ink-strong); }
+.pager-link { display: grid; gap: 4px; text-decoration: none; color: var(--ink-strong); padding: 8px 0; }
+.pager-link.next { text-align: right; grid-column: 2; }
+.pager-k { font: 500 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.pager-t { font-size: 17px; font-weight: 600; }
+.pager-link:hover .pager-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.pager-link:hover .pager-k { color: var(--ink-strong); }
+@media (max-width: 560px) { .pager { grid-template-columns: 1fr; } .pager-link.next { grid-column: 1; } }

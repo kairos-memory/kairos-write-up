@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Children } from 'react'
 import Architecture from './figures/Architecture.jsx'
 import VectorFailures from './figures/VectorFailures.jsx'
 import { TeamScenario, AppLoop, TurnChain, SessionMemory, GraphFixes, TemporalMeta, CompareTable, KG, GraphKinds, VocabGraph, ConfigFig } from './figures/Diagrams.jsx'
@@ -8,7 +8,6 @@ import './case.css'
 
 // Marks text Claude wrote or changed (shown with the "Claude's text" toggle).
 const M = ({ children }) => <span className="mine">{children}</span>
-import { nav } from './lib.js'
 
 // Table of contents. "draft" marks sections that have no prose in Case Study V1 yet.
 export const TOC = [
@@ -22,37 +21,37 @@ export const TOC = [
   { id: 's8', n: '8', title: 'Future work', draft: true },
 ]
 
-function useActiveSection() {
-  const [active, setActive] = useState('s1')
-  useEffect(() => {
-    const els = TOC.map((t) => document.getElementById(t.id)).filter(Boolean)
-    const io = new IntersectionObserver(
-      (entries) => {
-        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-        if (vis[0]) setActive(vis[0].target.id)
-      },
-      { rootMargin: '-80px 0px -60% 0px' },
-    )
-    els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
-  }, [])
-  return active
+// Shows one chapter at a time (the intro sits on chapter 1), then Previous / Next links.
+function Chapters({ current, children }) {
+  const kids = Children.toArray(children).filter(
+    (c) => c.props?.id === current || (current === TOC[0].id && c.props?.className === 'cs-intro'),
+  )
+  const i = TOC.findIndex((t) => t.id === current)
+  const prev = TOC[i - 1]
+  const next = TOC[i + 1]
+  return (
+    <>
+      {kids}
+      <nav className="pager" aria-label="Chapters">
+        {prev ? (
+          <a className="pager-link prev" href={`#case-study/${prev.id}`}>
+            <span className="pager-k">← Previous</span>
+            <span className="pager-t">{prev.n}. {prev.title}</span>
+          </a>
+        ) : <span />}
+        {next && (
+          <a className="pager-link next" href={`#case-study/${next.id}`}>
+            <span className="pager-k">Next →</span>
+            <span className="pager-t">{next.n}. {next.title}</span>
+          </a>
+        )}
+      </nav>
+    </>
+  )
 }
 
-const go = (id) => (e) => {
-  e.preventDefault()
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
-export default function CaseStudy({ tones }) {
-  const active = useActiveSection()
-  useEffect(() => {
-    if (nav.pendingSection) {
-      const id = nav.pendingSection
-      nav.pendingSection = null
-      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }))
-    }
-  }, [])
+export default function CaseStudy({ tones, section = TOC[0].id }) {
+  const active = section
   return (
     <main>
       <section className={`region cs-head ${tones.hero}`}>
@@ -61,7 +60,7 @@ export default function CaseStudy({ tones }) {
           <h1>Kairos case study</h1>
           <nav className="cs-jump" aria-label="Sections">
             {TOC.map((t) => (
-              <a key={t.id} href={`#case-study`} onClick={go(t.id)} className={t.draft ? 'draft' : ''}>
+              <a key={t.id} href={`#case-study/${t.id}`} aria-current={active === t.id ? 'true' : undefined} className={t.draft ? 'draft' : ''}>
                 {t.n}. {t.title}
               </a>
             ))}
@@ -76,7 +75,7 @@ export default function CaseStudy({ tones }) {
             <ol>
               {TOC.map((t) => (
                 <li key={t.id}>
-                  <a href="#case-study" onClick={go(t.id)} aria-current={active === t.id ? 'true' : undefined} className={t.draft ? 'draft' : ''}>
+                  <a href={`#case-study/${t.id}`} aria-current={active === t.id ? 'true' : undefined} className={t.draft ? 'draft' : ''}>
                     <span>{t.n}</span>{t.title}
                   </a>
                 </li>
@@ -85,6 +84,7 @@ export default function CaseStudy({ tones }) {
           </aside>
 
           <article className="prose">
+            <Chapters current={active}>
             <section className="cs-intro">
               <p>
                 Like human memory, AI memory must account for a world that continuously evolves. Information that was once
@@ -559,6 +559,7 @@ uv run kairos login`}</code></pre>
 
             <Stub id="s7" n="7" title="Design decisions and tradeoffs" />
             <Stub id="s8" n="8" title="Future work" />
+            </Chapters>
           </article>
         </div>
       </div>

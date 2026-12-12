@@ -99,32 +99,39 @@ export default function Home({ tones, layout = 'current' }) {
         </div>
       </section>
 
-      {!merged && <section className={`region band ${tones.read}`}>
+      <section className={`region band ${tones.read}`} aria-label="Read more">
         <div className="wrap">
-          <h2 className="band-title">Three ways in</h2>
-          <div className="access">
-            {ACCESS.map((a) => (
-              <div key={a.name} className="access-item">
-                <h3>{a.name}</h3>
-                <code>{a.code}</code>
-              </div>
+          <nav className="home-index">
+            {[
+              ['#case-study', 'Case study', 'Why AI applications forget, how memory systems try to fix it, and how we built Kairos on a bi-temporal knowledge graph: its architecture, a walkthrough, benchmarks, and the design decisions behind it.'],
+              ['#quick-start', 'Quick start', 'Run Kairos on your own host with Docker Compose, sign in to the dashboard and invite developers, then connect an application through the Python SDK or an agent through the MCP server, and save your first memory.'],
+              ['#api', 'API', 'The HTTP API behind the SDK and the MCP server: API keys and admin tokens, user and shared graphs, ingestion configs, memories with retry and delete, search presets, context blocks and error codes.'],
+            ].map(([href, name, summary]) => (
+              <a key={href} href={href} className="home-index-item">
+                <span className="home-index-name">{name}</span>
+                <span className="home-index-summary">{summary}</span>
+                <span className="home-index-arrow" aria-hidden="true">→</span>
+              </a>
             ))}
-          </div>
+          </nav>
         </div>
-      </section>}
+      </section>
 
       <section id="team" className={`region band ${tones.read}`}>
         <div className="wrap">
           <h2 className="band-title">The team</h2>
-          <p className="sample-note">Placeholder names and roles.</p>
           <ul className="team">
-            {['Team member one', 'Team member two', 'Team member three', 'Team member four'].map((n) => (
+            {[
+              ['Christine Lin', 'Canada'],
+              ['Dan Luna', 'USA'],
+              ['Hugo Ma', 'Canada'],
+              ['Zach Rodland', 'USA'],
+            ].map(([n, where]) => (
               <li key={n}>
                 <div className="avatar" aria-hidden="true" />
                 <div>
                   <h3>{n}</h3>
-                  <p>Software engineer, City</p>
-                  <p className="links"><a href="#home">LinkedIn</a> <a href="#home">GitHub</a> <a href="#home">Website</a></p>
+                  <p>Software engineer, {where}</p>
                 </div>
               </li>
             ))}
