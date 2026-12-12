@@ -198,6 +198,12 @@
 .dg-cmp-txt { display: inline-block; max-width: 9em; line-height: 1.35; }
 .dg-cmp-cost { font: 500 14px var(--dgf); letter-spacing: 0.1em; }
 
+/* ===== Graph fixes (2.5) ===== */
+.dg-gf { display: grid; gap: 28px; }
+.dg-gf-case + .dg-gf-case { border-top: 1.5px dashed var(--rule); padding-top: 22px; }
+.dg-gf-say { margin: 0 0 14px !important; display: inline-block; }
+.dg-gf-chain .dg-edge { min-width: 0; }
+
 @media (max-width: 760px) {
   .dg-tm-check { flex-wrap: wrap; }
   .dg-tm-check .dg-say.tail-right { flex-basis: 100%; }
@@ -233,3 +239,9 @@
 .dg-cmp table { table-layout: fixed; }
 .dg-cmp thead th:first-child { width: 30%; }
 @media (max-width: 560px) { .dg-cmp thead th:first-child { width: 26%; } }
+/* pair layout: label, quote and graph share rows across both columns so the graphs line up */
+@supports (grid-template-rows: subgrid) {
+  .dg-pair { grid-template-rows: auto auto auto; }
+  .dg-pair > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
+  .dg-pair > div > .dg-bubble { align-self: stretch; }
+}

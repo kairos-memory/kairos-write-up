@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import GraphSteps from './figures/GraphSteps.jsx'
 import Architecture from './figures/Architecture.jsx'
 import VectorFailures from './figures/VectorFailures.jsx'
-import { TeamScenario, AppLoop, TurnChain, SessionMemory, TemporalMeta, CompareTable, KG, GraphKinds, VocabGraph, ConfigFig } from './figures/Diagrams.jsx'
+import { TeamScenario, AppLoop, TurnChain, SessionMemory, GraphFixes, TemporalMeta, CompareTable, KG, GraphKinds, VocabGraph, ConfigFig } from './figures/Diagrams.jsx'
 import MissedInvalidation from './figures/MissedInvalidation.jsx'
 import { BenchLocomoScatter, BenchLmeScatter } from './figures/BenchFigs.jsx'
 import './case.css'
@@ -17,7 +16,7 @@ export const TOC = [
   { id: 's2', n: '2', title: 'Designing a memory system' },
   { id: 's3', n: '3', title: 'Existing solutions' },
   { id: 's4', n: '4', title: 'Introducing Kairos' },
-  { id: 's5', n: '5', title: 'Walkthrough', draft: true },
+  { id: 's5', n: '5', title: 'Walkthrough' },
   { id: 's6', n: '6', title: 'Benchmarking' },
   { id: 's7', n: '7', title: 'Design decisions and tradeoffs', draft: true },
   { id: 's8', n: '8', title: 'Future work', draft: true },
@@ -86,6 +85,22 @@ export default function CaseStudy({ tones }) {
           </aside>
 
           <article className="prose">
+            <section className="cs-intro">
+              <p>
+                Like human memory, AI memory must account for a world that continuously evolves. Information that was once
+                accurate may no longer reflect the current state, yet it remains valuable for understanding the past and how
+                facts changed over time.
+              </p>
+              <p>
+                This knowledge must be represented in a way that allows agents to reliably retrieve relevant information that
+                fits the LLM’s limited context window for an accurate response to users.
+              </p>
+              <p>
+                <strong>Kairos</strong> is an open-source, self-hosted memory system that gives agentic applications accurate, time-aware
+                context over changing, interconnected information.
+              </p>
+            </section>
+
             <section id="s1">
               <h2><span>1</span>Background: what is AI memory?</h2>
               <p>
@@ -97,7 +112,7 @@ export default function CaseStudy({ tones }) {
 
               <h3>1.1 Agentic application architecture</h3>
               <p>
-                In its simplest form, an agentic application such as Claude Code consists of three components: an end user,
+                In its simplest form, an agentic application such as Claude consists of three components: an end user,
                 the application itself, and a large language model (LLM). The application receives the end user’s query,
                 sends it to the LLM, and returns the LLM-generated response to the end user:
               </p>
@@ -107,18 +122,19 @@ export default function CaseStudy({ tones }) {
               <p><strong>By itself, the LLM remembers nothing between requests:</strong></p>
               <TurnChain />
               <p>
-                So if the model itself doesn’t remember anything, how does an application like Claude seem to remember the
-                things you’ve said to it?
+                So if the model itself doesn’t remember anything, how does an application like Claude seem to remember
+                previous conversations?
               </p>
 
               <h3>1.3 The context window</h3>
               <p>
                 The answer lies in the LLM’s <strong>context window</strong>. Behind the scenes, Claude passes your conversation history to
-                the model’s context window, allowing it to “remember” your past messages and answer accordingly.
+                the LLM’s context window, allowing the model to see and “remember” your past messages:
               </p>
               <TurnChain withHistory />
               <p>
-                The context window is the only way to give an LLM memory. So every memory system ultimately boils down to
+                The context window is how an LLM sees and “remembers” information from previous conversations. So every
+                memory system ultimately boils down to
                 the same question: “what do we put in the context window?”
               </p>
               <p>To illustrate this, let’s design a memory system for an agentic application like Claude.</p>
@@ -130,16 +146,16 @@ export default function CaseStudy({ tones }) {
               <h3>2.1 Full-context memory</h3>
               <p>
                 Let’s start with the simplest possible approach: <strong>full-context memory</strong>. Like the name suggests, this approach
-                simply passes the entire conversation history into context on every turn:
+                passes the entire conversation history on every turn:
               </p>
               <SessionMemory mode="full" />
               <p>
                 Full-context memory works best when the history is small enough to fit comfortably into the context window,
-                especially if the history is append-only and therefore cacheable. It’s also the simplest possible memory
-                system, which makes it a reasonable first default.
+                or when complete historical context is important. Append-only histories also benefit from prompt caching
+                which can reduce costs and latency. Its implementation simplicity makes it a reasonable first default.
               </p>
               <p>
-                However, full-context memory does have significant limitations. Every request resends the full history, so
+                However, full-context memory does have significant limitations. Every request contains the full history, so
                 token cost and latency scale poorly. Response quality suffers as well, since filling the context window with
                 redundant or irrelevant information negatively impacts the model’s ability to identify relevant details. And
                 because the context window is finite, any unbounded history will eventually outgrow it.
@@ -158,7 +174,7 @@ export default function CaseStudy({ tones }) {
               <h3>2.2 Optimizing the context window</h3>
               <p>
                 One possible solution is to use a <strong>vector-based memory system</strong>. In this approach, each message is converted
-                into a <strong>vector embedding</strong> - a numerical representation of its meaning. The system can then search for
+                into a <strong>vector embedding,</strong> which is a numerical representation of its meaning. The system can then search for
                 messages based on their similarity to the user’s query:
               </p>
               <SessionMemory mode="vector" />
@@ -171,8 +187,8 @@ export default function CaseStudy({ tones }) {
 
               <h3>2.3 Improving temporal reasoning</h3>
               <p>
-                One possible approach to improve a vector-based memory system’s temporal reasoning is to add <strong>temporal metadata</strong> to
-                each fact describing when that fact was true:
+                One possible approach to improve our system’s temporal reasoning is to add <strong>temporal metadata</strong> to
+                each fact, describing when that fact was true:
               </p>
               <TemporalMeta episode={1} />
               <p>
@@ -182,8 +198,8 @@ export default function CaseStudy({ tones }) {
               <TemporalMeta episode={2} />
               <p>
                 Validity windows and fact invalidation allows our system to distinguish between historical and current
-                knowledge, but there is one major flaw: <strong>invalidation relies on similarity</strong>. Existing facts that a new fact
-                contradicts - but doesn’t sound similar to - are never surfaced, and therefore never invalidated.
+                knowledge, but there is one major flaw: <strong>invalidation relies on similarity</strong>. An existing fact must be “similar
+                enough” to a new fact to be surfaced and invalidated.
               </p>
               <MissedInvalidation />
 
@@ -200,7 +216,7 @@ export default function CaseStudy({ tones }) {
                 <li>Repeat until the original question can be answered.</li>
               </ol>
               <p>
-                Multi-hop retrieval allows our system to - in theory - reason across relationships. However, there are two
+                Multi-hop retrieval allows our system to reason across relationships. However, there are two
                 major flaws with this approach:
               </p>
               <ol>
@@ -227,9 +243,9 @@ export default function CaseStudy({ tones }) {
                 instead define those facts as explicit, structured relationships between entities, using a <strong>temporal knowledge graph</strong>.
               </p>
               <p>
-                Knowledge graphs organize information as interconnected networks of nodes and edges. Each node represents an
-                entity, and each edge represents a relationship between entities. This allows our memory system to find
-                information about an entity by simply following the edges connected to that entity’s node.
+                <strong>Knowledge graphs</strong> organize information as interconnected networks of <strong>nodes</strong> and <strong>edges</strong>. Each node represents an
+                entity, and each edge represents a relationship between entities. This allows our memory system to discover
+                facts about an entity by simply following the edges connected to its node.
               </p>
               <KG step={1} />
               <p>
@@ -238,32 +254,32 @@ export default function CaseStudy({ tones }) {
               </p>
               <ul>
                 <li>When was a fact first true?</li>
-                <li>When did a fact first stop being true?</li>
+                <li>When did a fact stop being true?</li>
               </ul>
               <KG step={2} />
               <p>
-                Bi-temporal knowledge graphs extend temporal knowledge graphs with a second axis of temporal metadata,
-                allowing the system to distinguish between event time and system time:
+                <strong>Bi-temporal knowledge graphs</strong> extend temporal knowledge graphs with a second dimension of time,
+                allowing the system to distinguish between <strong>event time</strong> and <strong>system time</strong>:
               </p>
               <p className="ts-k">Event time:</p>
               <ul>
                 <li><code>valid_at</code>: when the fact first became true in the world.</li>
-                <li><code>invalid_at</code>: when the fact first stopped being true.</li>
+                <li><code>invalid_at</code>: when the fact stopped being true.</li>
               </ul>
               <p className="ts-k"><strong>System time:</strong></p>
               <ul>
                 <li><code>created_at</code>: when the fact was first recorded by the system.</li>
-                <li><code>expired_at</code>: when the fact was first invalidated by the system.</li>
+                <li><code>expired_at</code>: when the fact was invalidated by the system.</li>
               </ul>
               <KG step={3} />
               <KG step={4} />
-              <GraphSteps />
-              <p>
-                During retrieval, a combination of BM25 (keyword search), vector similarity, and graph traversal is used to
-                search context. Graph traversal enables discovery of interconnected facts that may have been overlooked by
-                the first two methods. The retrieved context can be further refined using the validity window associated
-                with facts to reflect the time period in question.
-              </p>
+              <p>With a temporal knowledge graph, both of our earlier problems are resolved:</p>
+              <GraphFixes />
+              <ul>
+                <li>When Ivy retires, the system compares the new fact against the existing facts connected to Ivy’s node, finds <code>Ivy--WORKS_AT--&gt;Google</code>, and invalidates it.</li>
+                <li>When asked where Ivy’s manager lives, the system searches for facts connected to Ivy’s node, finds <code>Ivy--REPORTS_TO--&gt;Bob</code>, then follows the edges on Bob’s node to find <code>Bob--LIVES_IN--&gt;Vancouver</code>.</li>
+              </ul>
+              <p>Next, let’s look at how existing memory solutions approach these same problems.</p>
             </section>
 
             <section id="s3">
@@ -385,9 +401,8 @@ export default function CaseStudy({ tones }) {
               </p>
 
               <h4>Step 3: Extraction <M>and</M> entity resolution</h4>
-              <p>An LLM is used to extract entities and facts from the incoming episode.</p>
               <p>
-                Matching entities in the graph are identified using its name and semantic similarity to determine if one
+                An LLM is used to extract entities and facts from the incoming episode. Matching entities in the graph are identified using its name and semantic similarity to determine if one
                 already exists or a new entity should be created. With entity resolution, new information is connected to
                 existing knowledge rather than creating independent records.
               </p>
@@ -434,7 +449,65 @@ export default function CaseStudy({ tones }) {
               <p>The relevant context is supplied to the LLM for a final response to the user!</p>
             </section>
 
-            <Stub id="s5" n="5" title="Walkthrough" items={['set up access', 'inspect ingestion', 'search and inspect retrieval', 'admin key setup', 'developer invites', 'available configurations', 'example API and SDK walkthrough', 'MCP walkthrough (connection and skills)']} />
+            <section id="s5">
+              <h2><span>5</span>Walkthrough</h2>
+              <p>Let’s follow Ivy’s team from a fresh Kairos deployment to an agent that remembers.</p>
+
+              <h3>Step 1: Set up access</h3>
+              <h4>Admin key setup</h4>
+              <p>After starting Kairos with Docker Compose, the Admin creates the first admin token on the host and requests a sign-in link:</p>
+              <pre className="code"><code>{`uv run kairos admin-tokens bootstrap --name first-admin
+uv run kairos login`}</code></pre>
+              <p>
+                The single-use link opens the dashboard for a 12-hour session. On the Dashboard tab, the operator creates an
+                application and its API keys. Each key is shown only once.
+              </p>
+              <h4>Developer invites</h4>
+              <p>
+                On the Developers tab, the Admin invites Ivy and grants her access to the team’s shared graph. Ivy opens the
+                link within 24 hours and claims the invite. Kairos creates her personal work graph and shows her API key and
+                the MCP endpoint.
+              </p>
+
+              <h3>Step 2: Inspect ingestion</h3>
+              <h4>Available configurations</h4>
+              <p>
+                Each graph can have an ingestion config: custom entity and relationship types, plus instructions that guide
+                extraction. Ivy could also use the auto-configuration, it proposes a config from the graph’s recent episodes,
+                and keeps it only if an LLM judge rates it at least as good as the current one.
+              </p>
+              <h4>Ingesting an episode</h4>
+              <p>Ivy’s application saves her message with the Python SDK (or <code>POST /v1/graphs/{'{graph_id}'}/episodes</code> over HTTP):</p>
+              <pre className="code"><code>{`episode = await client.episodes.create(
+    graph_id=graph.id,
+    name="Checkout rule",
+    content="During checkout, review the inventory first before accepting an order.",
+    type="text",
+)`}</code></pre>
+              <p>
+                In the dashboard, the Episodes tab shows the stored original, its status, and when it was received. The Graphs
+                tab shows the entities it produced and the facts between them, each linked back to its source episode.
+              </p>
+
+              <h3>Step 3: Search and inspect retrieval</h3>
+              <h4>API &amp; SDK</h4>
+              <p>Later, Alex’s agent asks how checkout handles orders:</p>
+              <pre className="code"><code>{`results = await client.search("How does checkout handle orders?", graph_ids=[team_graph.id])`}</code></pre>
+              <p>
+                Each fact comes back with its dates and source episode IDs. For a prompt-ready version, <code>client.get_context</code> (or
+                <code> POST /v1/search/context</code>) returns a context block of dated facts and source excerpts. The dashboard’s Search
+                &amp; traces panel shows which facts were found, how they ranked, and exactly what the model was sent.
+              </p>
+              <h4>MCP</h4>
+              <p>Developers can also skip code entirely. Ivy adds the MCP endpoint to her client with her API key, for example in Claude Code:</p>
+              <pre className="code"><code>{`claude mcp add --transport http kairos https://kairos.example.com/mcp --header "Authorization: Bearer <API key>"`}</code></pre>
+              <p>
+                Her agent can now call <code>list_graphs</code>, <code>search_memory</code>, and <code>add_memory</code>. With the Kairos skills installed
+                (<code>gh skill install kairos-memory/kairos --all --agent universal</code>), the agent recalls relevant memory when a task
+                starts and saves decisions and progress as it works, only to graphs Ivy can write to.
+              </p>
+              <p>For full setup steps, see the Kairos README and SDK guide on GitHub.</p>
+            </section>
 
             <section id="s6">
               <h2><span>6</span>Benchmarking</h2>

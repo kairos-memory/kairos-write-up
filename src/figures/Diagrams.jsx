@@ -335,6 +335,30 @@ export function CompareTable() {
   )
 }
 
+/* Section 2.5: the two vector-search failures from 2.2, resolved on the graph */
+export function GraphFixes() {
+  return (
+    <figure className="mine-fig dg dg-gf">
+      <div className="dg-gf-case">
+        <p className="dg-k">Temporal blindness</p>
+        <p className="dg-say dg-gf-say"><span className="dg-say-who">Ivy</span>I retired from my job.</p>
+        <Triple a="Ivy" rel="Works at" b="Google" state="retired" bDim meta={[{ t: 'Invalidated, kept', k: 'retired' }]} />
+      </div>
+      <div className="dg-gf-case">
+        <p className="dg-k">Relational blindness</p>
+        <p className="dg-say dg-gf-say"><span className="dg-say-who">Query</span>Where does Ivy’s manager live?</p>
+        <div className="dg-row dg-gf-chain">
+          <Node label="Ivy" />
+          <Edge rel="Reports to" />
+          <Node label="Bob" />
+          <Edge rel="Lives in" />
+          <Node label="Vancouver" />
+        </div>
+      </div>
+    </figure>
+  )
+}
+
 /* Section 4: knowledge graph, then one timestamp, then two, then an invalidated fact kept beside the new one */
 export function KG({ step }) {
   if (step === 4) {

@@ -184,3 +184,8 @@
 .min-pill .theme-toggle { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
 .min-pill .theme-toggle:hover { color: var(--ink-strong); }
 .min-pill .theme-toggle:focus-visible { outline: 2px solid var(--focus, var(--now)); outline-offset: 2px; }
+/* larger section headings so a new section is hard to miss */
+.look-min .prose h2 { font-size: 22px; letter-spacing: 0.03em; margin-bottom: 24px; }
+.look-min .prose h3 { font-size: 17px; letter-spacing: 0.03em; margin: 48px 0 12px; }
+.look-min .prose h4 { font-size: 14px; color: var(--ink-strong); margin: 32px 0 8px; }
+.prose .code { white-space: pre-wrap; overflow-wrap: anywhere; }
