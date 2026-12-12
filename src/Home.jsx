@@ -24,10 +24,28 @@ const ACCESS = [
   { name: 'MCP server', code: '/mcp' },
 ]
 
+import { useCallback, useRef, useState } from 'react'
+import StoryGraph from './figures/StoryGraph.jsx'
+import MarginGraph from './figures/MarginGraph.jsx'
+
+// Graph versions to compare (temporary switcher).
+const GRAPHS = { A: 'Centerpiece', B: 'Margins', C: 'Margins, on scroll' }
+function loadGraph() {
+  try { const g = localStorage.getItem('kairos-graph'); if (GRAPHS[g]) return g } catch {}
+  return 'A'
+}
+
 export default function Home({ tones, layout = 'current' }) {
   const merged = layout === 'merged'
+  const mainRef = useRef(null)
+  const [graph, setGraphState] = useState(loadGraph)
+  const [fits, setFits] = useState(false)
+  const onFit = useCallback((f) => setFits(f), [])
+  const setGraph = (g) => { setGraphState(g); try { localStorage.setItem('kairos-graph', g) } catch {} }
+  const margin = graph !== 'A' && fits
   return (
-    <main className={`lay-${layout}`}>
+    <main ref={mainRef} className={`lay-${layout} ${tones.read}${margin ? ' has-margin' : ''}`}>
+      {graph !== 'A' && <MarginGraph mainRef={mainRef} mode={graph === 'C' ? 'scroll' : 'timed'} onFit={onFit} />}
       <section className={`region hero ${tones.hero}`}>
         <div className="wrap">
           {layout === 'bleed' ? (
@@ -69,6 +87,12 @@ export default function Home({ tones, layout = 'current' }) {
           )}
         </div>
       </section>
+
+      {!margin && (
+        <section className={`region story-band ${tones.read}`} aria-hidden="true">
+          <StoryGraph />
+        </section>
+      )}
 
       <section className={`region band ${tones.read}`}>
         <div className="wrap">
@@ -138,6 +162,13 @@ export default function Home({ tones, layout = 'current' }) {
           </ul>
         </div>
       </section>
+      <div className="look-switch graph-switch" role="group" aria-label="Compare graph versions">
+        <span className="ls-label">Graph</span>
+        {Object.entries(GRAPHS).map(([k, label]) => (
+          <button key={k} aria-pressed={graph === k} onClick={() => setGraph(k)}>{k}. {label}</button>
+        ))}
+        {graph !== 'A' && !fits && <span className="ls-note">Window too narrow, showing A</span>}
+      </div>
     </main>
   )
 }
