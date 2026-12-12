@@ -1,0 +1,412 @@
+import './diagrams.css'
+
+/* Minimal diagram kit, matching the "Knowledge graph diagrams" chat:
+   grey circles with a dark outline for nodes, boxed mono uppercase labels for facts,
+   dark text for valid time, grey for recorded time, magenta only for the current fact,
+   dashed grey + strikethrough for invalidated facts. Colours come from the active look. */
+
+function Node({ label, sub, dim, small }) {
+  return (
+    <div className={`dg-nodewrap${small ? ' small' : ''}`}>
+      <div className={`dg-node${dim ? ' dim' : ''}`}>{label}</div>
+      {sub && <div className="dg-sub">{sub}</div>}
+    </div>
+  )
+}
+
+function Edge({ rel, meta = [], state = '', both = false }) {
+  return (
+    <div className={`dg-edge ${state}${both ? ' both' : ''}`}>
+      <span className="dg-line" aria-hidden="true" />
+      {rel && <span className="dg-rel">{rel}</span>}
+      {meta.map((m) => (
+        <span key={m.t} className={`dg-meta ${m.k || ''}`}>{m.t}</span>
+      ))}
+    </div>
+  )
+}
+
+function Triple({ a, rel, b, meta, state, bDim }) {
+  return (
+    <div className="dg-row">
+      <Node label={a} />
+      <Edge rel={rel} meta={meta} state={state} />
+      <Node label={b} dim={bDim} />
+    </div>
+  )
+}
+
+
+/* One node on the left, two angled edges to two nodes on the right */
+function Fork({ a, edges, nodes }) {
+  return (
+    <div className="dg-fork">
+      <Node label={a} />
+      <div className="dg-forkedges">
+        <svg className="dg-forksvg" aria-hidden="true">
+          <defs>
+            {['ink', 'retired', 'now'].map((k) => (
+              <marker key={k} id={`dg-arrow-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                <path d="M0 1 L9 5 L0 9 Z" className={`dg-mk ${k}`} />
+              </marker>
+            ))}
+          </defs>
+          {edges.map((e, i) => (
+            <line key={i} x1="0" y1="50%" x2="100%" y2={i === 0 ? '21%' : '79%'}
+              className={`dg-fl ${e.state || 'ink'}`} markerEnd={`url(#dg-arrow-${e.state || 'ink'})`} />
+          ))}
+        </svg>
+        {edges.map((e, i) => (
+          <div key={i} className={`dg-flabel ${i === 0 ? 'up' : 'down'} ${e.state || ''}`}>
+            {i === 0 && (e.meta || []).map((m) => <span key={m.t} className={`dg-meta ${m.k || ''}`}>{m.t}</span>)}
+            <span className="dg-rel">{e.rel}</span>
+            {i === 1 && (e.meta || []).map((m) => <span key={m.t} className={`dg-meta ${m.k || ''}`}>{m.t}</span>)}
+          </div>
+        ))}
+      </div>
+      <div className="dg-forknodes">
+        {nodes.map((n) => <Node key={n.label} label={n.label} dim={n.dim} />)}
+      </div>
+    </div>
+  )
+}
+
+/* Section 1: the team and their scattered project knowledge */
+export function TeamScenario() {
+  return (
+    <figure className="mine-fig dg">
+      <div className="dg-team">
+        {['Mark', 'Ivy', 'Alex'].map((n) => (
+          <div key={n} className="dg-person">
+            <Node label={n} />
+            <span className="dg-pill">{n}’s agent</span>
+          </div>
+        ))}
+      </div>
+      <p className="dg-k">Project knowledge</p>
+      <div className="dg-scatter">
+        {['Agent chats', 'Meeting notes', 'Linear issues', 'GitHub'].map((s) => (
+          <span key={s} className="dg-chip">{s}</span>
+        ))}
+      </div>
+    </figure>
+  )
+}
+
+/* 1.1: end user, application, LLM */
+export function AppLoop() {
+  return (
+    <figure className="mine-fig dg">
+      <p className="dg-say"><span className="dg-say-who">Mark asks</span>What are some common payment methods for an e-commerce application?</p>
+      <div className="dg-row">
+        <Node label="Mark" sub="End user" />
+        <Edge both />
+        <Node label="Claude" sub="Application" />
+        <Edge both />
+        <Node label="Opus 5.5" sub="LLM" />
+      </div>
+    </figure>
+  )
+}
+
+/* 1.2 and 1.3: the same two turns, without and with the conversation in the context window */
+export function Turns({ withContext = false }) {
+  const turns = withContext
+    ? [
+        { said: 'Our application only accepts credit cards.', ctx: [], reply: 'OK.', ok: true },
+        { said: 'What payment methods do we support?', ctx: ['Our application only accepts credit cards.', 'OK.'], reply: 'Only credit cards.', ok: true },
+      ]
+    : [
+        { said: 'Our application only accepts credit cards.', ctx: [], reply: 'OK.', ok: true },
+        { said: 'What payment methods do we support?', ctx: [], reply: 'I don’t know.', ok: false },
+      ]
+  return (
+    <figure className="mine-fig dg">
+      <div className="dg-turns">
+        <span className="dg-k">Mark</span>
+        <span className="dg-k">Context window</span>
+        <span className="dg-k">LLM</span>
+        {turns.map((t, i) => (
+          <div key={i} className="dg-turn">
+            <p className="dg-bubble">{t.said}</p>
+            <p className={`dg-ctx mono${t.ctx.length ? ' full' : ''}`}>
+              {t.ctx.length ? t.ctx.map((c) => <span key={c}>{c}</span>) : <span>[ empty ]</span>}
+            </p>
+            <p className={`dg-bubble reply${t.ok ? (withContext && i === 1 ? ' now' : '') : ' bad'}`}>{t.reply}</p>
+          </div>
+        ))}
+      </div>
+    </figure>
+  )
+}
+
+/* 1.2 and 1.3: the same chain repeated per turn. Without history every turn starts from nothing;
+   with history the app passes earlier messages along to the LLM. */
+export function TurnChain({ withHistory = false }) {
+  const turns = withHistory
+    ? [
+        { said: 'Our application only accepts credit cards.', reply: 'OK.', ok: true,
+          ctxAfter: ['Mark: Our application only accepts credit cards.', 'LLM: OK.'] },
+        { said: 'What payment methods do we support?', reply: 'Only credit cards.', ok: true, now: true, receives: true,
+          ctxAfter: ['Mark: Our application only accepts credit cards.', 'LLM: OK.', 'Mark: What payment methods do we support?', 'LLM: Only credit cards.'] },
+      ]
+    : [
+        { said: 'Our application only accepts credit cards.', reply: 'OK.', ok: true },
+        { said: 'What payment methods do we support?', reply: 'I don’t know.', ok: false },
+        { said: 'I just told you: only credit cards.', reply: 'Sorry, I don’t have that information.', ok: false },
+      ]
+  return (
+    <figure className="mine-fig dg">
+      {turns.map((t, i) => (
+        <div key={i} className="dg-turnrow">
+          <p className="dg-k dg-turnk">Turn {i + 1}</p>
+          <p className="dg-say tail-right dg-tr-said"><span className="dg-say-who">Mark</span>{t.said}</p>
+          <div className="dg-tr-chain">
+            <Node label="Mark" small />
+            <div className="dg-tr-edge"><Edge both /></div>
+            <Node label="Claude" small />
+            <div className="dg-tr-edge">
+              <Edge both />
+              {t.receives && <span className="dg-pass" aria-hidden="true" />}
+            </div>
+            <Node label="LLM" small />
+          </div>
+          <p className={`dg-say tail-left dg-tr-reply${t.ok ? '' : ' bad'}${t.now ? ' now' : ''}`}>
+            <span className="dg-say-who">LLM</span>{t.reply}
+          </p>
+          {t.ctxAfter && (
+            <div className="dg-ctxwin">
+              <span className="dg-k">Context window after turn {i + 1}</span>
+              {t.ctxAfter.map((c, k) => <span key={k} className={`mono${k >= t.ctxAfter.length - 2 && i > 0 ? ' added' : ''}`}>{c}</span>)}
+            </div>
+          )}
+        </div>
+      ))}
+    </figure>
+  )
+}
+
+/* Sections 2.1 / 2.2: what gets extracted into the memory database and what gets retrieved into the next session */
+function Chain() {
+  return (
+    <div className="dg-tr-chain">
+      <Node label="Mark" small />
+      <div className="dg-tr-edge"><Edge both /></div>
+      <Node label="Claude" small />
+      <div className="dg-tr-edge"><Edge both /></div>
+      <Node label="LLM" small />
+    </div>
+  )
+}
+function VArrow({ label, into = false }) {
+  return (
+    <div className={`dg-varrow${into ? ' into' : ''}`}>
+      <span className="dg-vline" aria-hidden="true" />
+      {label && <span className="dg-rel">{label}</span>}
+    </div>
+  )
+}
+export function SessionMemory({ mode = 'full' }) {
+  const full = mode === 'full'
+  return (
+    <figure className="mine-fig dg dg-sm">
+      <p className="dg-k">Session 1</p>
+      <Chain />
+      <div className="dg-sm-v">
+        <VArrow />
+        <div className="dg-ctxwin">
+          <span className="dg-k">Context window</span>
+          <span className="mono">Mark: Our application only accepts credit cards.</span>
+          <span className="mono">LLM: OK.</span>
+        </div>
+        <VArrow label={full ? 'Extract everything' : 'Extract everything'} />
+      </div>
+      <div className="dg-sm-db">
+        <div className="dg-sm-v"><div className="dg-db"><span>Memory database</span></div></div>
+        <p className="dg-k dg-sm-s2">Session 2</p>
+      </div>
+      <div className="dg-sm-v">
+        <VArrow label={full ? 'Retrieve everything' : 'Retrieve only chunks similar to the user query'} />
+        <div className={`dg-ctxwin${full ? ' bloat' : ''}`}>
+          <span className="dg-k">Context window</span>
+          {full ? (
+            <>
+              <span className="mono">Mark: Our application only accepts credit cards.</span>
+              <span className="mono">LLM: OK.</span>
+              {Array.from({ length: 9 }, (_, i) => <span key={i} className="dg-fill" style={{ width: `${[92, 70, 85, 60, 96, 78, 66, 88, 74][i]}%` }} />)}
+            </>
+          ) : (
+            <span className="mono">Mark: Our application only accepts credit cards.</span>
+          )}
+          <span className="mono added">Mark: What payment methods do we support?</span>
+        </div>
+        <VArrow into />
+      </div>
+      <Chain />
+    </figure>
+  )
+}
+
+/* Section 2.3: adding validity metadata to facts, then invalidating similar facts that a new fact contradicts */
+function Fact({ text, valid, invalid, state = '' }) {
+  return (
+    <div className={`dg-fact ${state}`}>
+      <span className="dg-fact-t">“{text}”</span>
+      <span className="dg-fact-m">
+        <span className="dg-meta">valid_at: {valid}</span>
+        {invalid && <span className="dg-meta inv">invalid_at: {invalid}</span>}
+      </span>
+    </div>
+  )
+}
+export function TemporalMeta({ episode = 1 }) {
+  const one = episode === 1
+  return (
+    <figure className="mine-fig dg dg-tm">
+      <p className="dg-k">Episode {episode}<span className="dg-tm-date">{one ? 'September 14, 2024' : 'May 13, 2025'}</span></p>
+      <div className="dg-tm-said">
+        <Node label="Alice" small />
+        <p className="dg-say tail-left"><span className="dg-say-who">Alice</span>{one ? 'I work at Shopify.' : 'I just got fired from Shopify.'}</p>
+      </div>
+      <div className="dg-tm-col">
+        <VArrow label="Store" />
+        {one ? (
+          <Fact text="Alice: I work at Shopify" valid="September 14, 2024" state="now" />
+        ) : (
+          <>
+            <Fact text="Alice: I just got fired from Shopify" valid="May 13, 2025" state="now" />
+            <VArrow label="Find similar facts" />
+            <Fact text="Alice: I work at Shopify" valid="September 14, 2024" />
+            <VArrow label="Evaluate each similar fact for contradictions" />
+            <div className="dg-tm-check">
+              <p className="dg-say tail-right"><span className="dg-say-who">Memory system</span>Does “Alice: I just got fired from Shopify” contradict “Alice: I work at Shopify”?</p>
+              <Node label="LLM" small />
+              <p className="dg-say tail-left"><span className="dg-say-who">LLM</span>Yes.</p>
+            </div>
+            <VArrow label="Update temporal metadata on contradicted facts" />
+            <Fact text="Alice: I work at Shopify" valid="September 14, 2024" invalid="May 13, 2025" state="retired" />
+          </>
+        )}
+      </div>
+    </figure>
+  )
+}
+
+/* Section 5: competitive comparison. y = yes, n = no, any other text is shown as written */
+const CMP_COLS = ['Zep', 'Mem0', 'Graphiti', 'Cognee', 'Kairos']
+const CMP_ROWS = [
+  { label: 'Open source', v: ['n', 'y', 'y', 'y', 'y'] },
+  { label: 'Self-hostable', v: ['Enterprise only', 'y', 'y', 'y', 'y'] },
+  { label: 'Temporal knowledge graph', v: ['y', 'n', 'y', 'Timestamps only', 'y'] },
+  { label: 'Complete memory service', v: ['y', 'y', 'n', 'y', 'y'] },
+  { label: 'Cost', v: ['$$', '$', '$', '$', '$'] },
+]
+function Mark({ v }) {
+  if (v.startsWith('$')) return <span className="dg-cmp-cost">{v}</span>
+  if (v !== 'y' && v !== 'n') return <span className="dg-cmp-txt">{v}</span>
+  const label = { y: 'Yes', n: 'No' }[v]
+  return (
+    <svg className={`dg-cmp-ic ${v}`} viewBox="0 0 20 20" role="img" aria-label={label}>
+      {v === 'y' && <path d="M4 10.5l4 4 8-9" />}
+      {v === 'n' && <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />}
+    </svg>
+  )
+}
+export function CompareTable() {
+  return (
+    <figure className="mine-fig dg dg-cmp">
+      <table>
+        <thead>
+          <tr>
+            <th aria-label="Criteria" />
+            {CMP_COLS.map((c) => <th key={c} scope="col" className={c === 'Kairos' ? 'ours' : ''}><span className="dg-rel">{c}</span></th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {CMP_ROWS.map((r) => (
+            <tr key={r.label}>
+              <th scope="row">{r.label}</th>
+              {r.v.map((v, i) => <td key={i} className={CMP_COLS[i] === 'Kairos' ? 'ours' : ''}><Mark v={v} /></td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
+  )
+}
+
+/* Section 4: knowledge graph, then one timestamp, then two, then an invalidated fact kept beside the new one */
+export function KG({ step }) {
+  if (step === 4) {
+    return (
+      <figure className="mine-fig dg">
+        <Fork a="Maya"
+          edges={[
+            { rel: 'Works at', state: 'retired', meta: [{ t: 'Jan 15 – Jun 1', k: 'retired' }, { t: 'Invalidated, kept', k: 'retired' }] },
+            { rel: 'Works at', state: 'now', meta: [{ t: 'Valid from Jun 1' }, { t: 'Recorded Jun 4', k: 'rec' }] },
+          ]}
+          nodes={[{ label: 'Acme', dim: true }, { label: 'Globex' }]} />
+      </figure>
+    )
+  }
+  const meta = step === 2 ? [{ t: 'Recorded Mar 3', k: 'rec' }] : step === 3 ? [{ t: 'Valid from Jan 15' }, { t: 'Recorded Mar 3', k: 'rec' }] : []
+  return (
+    <figure className="mine-fig dg dg-narrow">
+      <Triple a="Maya" rel="Works at" b="Acme" meta={meta} />
+    </figure>
+  )
+}
+
+/* 6.1: user graph and shared graph */
+export function GraphKinds() {
+  return (
+    <figure className="mine-fig dg">
+      <div className="dg-pair">
+        <div>
+          <p className="dg-k">Mark’s user graph</p>
+          <p className="dg-bubble">Mark: “I prefer small pull requests with tests in the same commit.”</p>
+          <Triple a="Mark" rel="Prefers" b="Small PRs" />
+        </div>
+        <div>
+          <p className="dg-k">Team shared graph</p>
+          <p className="dg-bubble">Alex: “We decided to use PostgreSQL for orders.”</p>
+          <Triple a="Orders" rel="Uses" b="Postgres" />
+        </div>
+      </div>
+    </figure>
+  )
+}
+
+/* 6.1: Ivy's episode, its entities and facts */
+export function VocabGraph() {
+  return (
+    <figure className="mine-fig dg">
+      <p className="dg-k">Episode</p>
+      <p className="dg-bubble">Ivy: “During checkout, review the inventory first before accepting an order.”</p>
+      <p className="dg-k">Entities and facts</p>
+      <Fork a="Checkout" edges={[{ rel: 'Reviews' }, { rel: 'Accepts' }]} nodes={[{ label: 'Inventory' }, { label: 'Order' }]} />
+    </figure>
+  )
+}
+
+/* 6.2 Step 0: what a per-graph ingestion configuration holds */
+export function ConfigFig() {
+  return (
+    <figure className="mine-fig dg">
+      <div className="dg-config">
+        <div>
+          <p className="dg-k">Entity types</p>
+          {['Feature', 'Bug', 'Decision'].map((e) => <span key={e} className="dg-chip solid">{e}</span>)}
+        </div>
+        <div>
+          <p className="dg-k">Relationship types</p>
+          {['FIXES', 'AFFECTS', 'DECIDED_BY'].map((e) => <span key={e} className="dg-chip solid mono">{e}</span>)}
+        </div>
+        <div>
+          <p className="dg-k">Instructions</p>
+          <p className="dg-bubble">Record every architectural decision with the reason given.</p>
+        </div>
+      </div>
+    </figure>
+  )
+}

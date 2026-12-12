@@ -1,0 +1,191 @@
+/* ---------- Home ---------- */
+.hero { padding: clamp(40px, 6vw, 80px) 0 clamp(40px, 5vw, 72px); }
+.hero-head {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 24px 56px; align-items: end; margin-bottom: clamp(28px, 4vw, 44px);
+}
+.hero h1 { font-size: clamp(34px, 4.4vw, 54px); font-weight: 800; line-height: 1.06; letter-spacing: -0.02em; }
+.hero-sub { font-size: clamp(19px, 1.8vw, 23px); line-height: 1.4; color: var(--muted); margin: 18px 0 0; max-width: 34ch; }
+.hero-name { display: flex; align-items: center; gap: 12px; font: 800 clamp(30px, 3vw, 40px)/1 'Red Hat Display', sans-serif; color: var(--ink-strong); margin: 0 0 22px; letter-spacing: -0.01em; }
+.lede { font-size: 18.5px; line-height: 1.55; color: var(--ink); margin-bottom: 22px; max-width: 46ch; }
+.hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 860px) { .hero-head { grid-template-columns: minmax(0, 1fr); } }
+
+.band { padding: clamp(48px, 6vw, 88px) 0; border-top: 1px solid color-mix(in srgb, var(--ink-strong) 32%, transparent); }
+.band-title { font-size: clamp(28px, 3.2vw, 38px); font-weight: 700; letter-spacing: -0.01em; margin-bottom: 28px; }
+.band-lede { font-size: 18px; max-width: 52ch; color: var(--ink); }
+
+.flow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; counter-reset: none; }
+.flow li { padding: 0 32px 0 0; position: relative; }
+.flow li + li { padding-left: 32px; border-left: 1px solid var(--rule); }
+.flow-n {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  border: 1.5px solid var(--ink-strong); font: 700 17px 'Red Hat Display', sans-serif; color: var(--ink-strong); margin-bottom: 18px;
+}
+.flow h3 { font-size: 22px; margin-bottom: 10px; }
+.flow p { color: var(--muted); font-size: 16.5px; margin: 0; }
+@media (max-width: 860px) {
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .flow li, .flow li + li { padding: 0; border: 0; }
+}
+
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 56px; align-items: start; }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.graphs { display: grid; gap: 14px; }
+.graph-card { border: 1px solid var(--rule); border-radius: 14px; padding: 20px 22px; background: var(--surface); }
+.graph-card.shared { border-color: var(--valid); }
+.graph-card h3 { font-size: 17px; margin-bottom: 8px; }
+.quote { margin: 0; font-size: 16.5px; color: var(--ink); }
+
+.access { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--ink-strong); }
+.access-item { padding: 22px 28px 4px 0; }
+.access-item + .access-item { padding-left: 28px; border-left: 1px solid var(--rule); }
+.access-item h3 { font-size: 20px; margin-bottom: 8px; }
+.access-item p { color: var(--muted); font-size: 16px; }
+.access-item code { color: var(--valid); }
+@media (max-width: 860px) {
+  .access { grid-template-columns: minmax(0, 1fr); }
+  .access-item + .access-item { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+}
+
+.sample-note { font-size: 14px; color: var(--muted); margin: -16px 0 24px; }
+.team { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px; }
+.team li { display: flex; gap: 16px; align-items: flex-start; }
+.avatar { width: 64px; height: 64px; flex: none; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--rule); }
+.team h3 { font-size: 18px; margin: 4px 0 2px; }
+.team p { margin: 0; color: var(--muted); font-size: 15px; }
+.team .links { display: flex; gap: 12px; margin-top: 6px; }
+
+/* Landing page: no dividing lines; spacing stays. */
+.page-home .band,
+.page-home .footer,
+.page-home .flow li,
+.page-home .flow li + li,
+.page-home .access,
+.page-home .access-item + .access-item { border: 0 !important; }
+
+/* ===== Landing visual options (prototype; content unchanged) ===== */
+.layout-switch { bottom: 72px; }
+@media (max-width: 600px) { .layout-switch { bottom: 92px; flex-wrap: wrap; } }
+
+/* Shared base for Big headings, Big numbers, Accent marks, Centered:
+   larger section headings, darker body text, one spacing scale (112 / 32 / 8). */
+main.lay-big .hero, main.lay-numbers .hero, main.lay-accent .hero, main.lay-centered .hero { padding-bottom: clamp(24px, 3vw, 40px); }
+main.lay-big .hero-head, main.lay-numbers .hero-head, main.lay-accent .hero-head, main.lay-centered .hero-head { margin-bottom: 0; }
+main.lay-big .band, main.lay-numbers .band, main.lay-accent .band, main.lay-centered .band { padding: clamp(72px, 9vw, 120px) 0 0; }
+main.lay-big .band:last-child, main.lay-numbers .band:last-child, main.lay-accent .band:last-child, main.lay-centered .band:last-child { padding-bottom: clamp(72px, 9vw, 120px); }
+main.lay-big .band-title, main.lay-numbers .band-title, main.lay-accent .band-title, main.lay-centered .band-title {
+  font-size: clamp(24px, 2.6vw, 32px); line-height: 1.15; color: var(--ink-strong); margin: 0 0 36px;
+}
+main.lay-big .flow, main.lay-numbers .flow, main.lay-accent .flow, main.lay-centered .flow { gap: 56px; }
+main.lay-big .flow li, main.lay-numbers .flow li, main.lay-accent .flow li, main.lay-centered .flow li,
+main.lay-big .flow li + li, main.lay-numbers .flow li + li, main.lay-accent .flow li + li, main.lay-centered .flow li + li { padding: 0; }
+main.lay-big .flow h3, main.lay-numbers .flow h3, main.lay-accent .flow h3, main.lay-centered .flow h3 { font-size: 18px; margin: 0 0 10px; }
+main.lay-big .flow p, main.lay-numbers .flow p, main.lay-accent .flow p, main.lay-centered .flow p,
+main.lay-big .team p, main.lay-numbers .team p, main.lay-accent .team p, main.lay-centered .team p { color: var(--ink); }
+main.lay-big .access-item h3, main.lay-numbers .access-item h3, main.lay-accent .access-item h3, main.lay-centered .access-item h3 { font-size: 16px; margin-bottom: 8px; }
+main.lay-big .sample-note, main.lay-numbers .sample-note, main.lay-accent .sample-note, main.lay-centered .sample-note { margin: -24px 0 28px; }
+
+/* Big numbers: oversized light numerals anchor the three steps */
+main.lay-numbers .flow-n {
+  width: auto; height: auto; border: 0; border-radius: 0; background: none; display: block;
+  font-size: clamp(56px, 6vw, 80px); line-height: 1; font-weight: 300; margin-bottom: 16px;
+  color: color-mix(in srgb, var(--ink-strong) 22%, transparent);
+}
+
+/* Accent marks: a short magenta bar above each heading; magenta step numbers */
+main.lay-accent .band-title::before { content: ''; display: block; width: 40px; height: 3px; background: var(--now); margin-bottom: 20px; }
+main.lay-accent .flow-n { color: var(--now); border-color: var(--now); }
+
+/* Centered: everything on one centre axis, narrower measure */
+main.lay-centered .hero-head { grid-template-columns: minmax(0, 1fr); text-align: center; justify-items: center; gap: 28px; }
+main.lay-centered .hero h1 { max-width: 22ch; margin: 0 auto; }
+main.lay-centered .hero-sub { margin-left: auto; margin-right: auto; }
+main.lay-centered .hero-name { justify-content: center; }
+main.lay-centered .hero-ctas { justify-content: center; }
+main.lay-centered .band > .wrap { max-width: 1040px; text-align: center; }
+main.lay-centered .flow-n { margin-left: auto; margin-right: auto; }
+main.lay-centered .flow p { max-width: 32ch; margin: 0 auto; }
+main.lay-centered .team { justify-content: center; }
+main.lay-centered .team li { flex-direction: column; align-items: center; text-align: center; }
+main.lay-centered .team .links { justify-content: center; }
+
+/* Compact: less dead space, narrower page, smaller headings */
+main.lay-compact .hero { padding: clamp(32px, 4vw, 56px) 0 clamp(20px, 2vw, 28px); }
+main.lay-compact .hero-head { margin-bottom: 0; }
+main.lay-compact .band { padding: clamp(40px, 5vw, 64px) 0 0; }
+main.lay-compact .band:last-child { padding-bottom: clamp(48px, 6vw, 72px); }
+main.lay-compact .wrap { max-width: 1040px; }
+main.lay-compact .band-title { font-size: 20px; color: var(--ink-strong); margin: 0 0 20px; }
+main.lay-compact .flow { gap: 32px; }
+main.lay-compact .flow li, main.lay-compact .flow li + li { padding: 0; }
+main.lay-compact .flow p, main.lay-compact .team p { color: var(--ink); font-size: 15.5px; }
+main.lay-compact .sample-note { margin: -12px 0 16px; }
+
+@media (max-width: 860px) {
+  main.lay-big .flow, main.lay-numbers .flow, main.lay-accent .flow, main.lay-centered .flow, main.lay-compact .flow { gap: 36px; }
+}
+main[class*='lay-']:not(.lay-current) .team { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 860px) { main[class*='lay-']:not(.lay-current) .team { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { main[class*='lay-']:not(.lay-current) .team { grid-template-columns: minmax(0, 1fr); } }
+.footer.lay-compact .wrap { max-width: 1040px; }
+main.lay-compact .team { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: 720px; }
+@media (max-width: 480px) { main.lay-compact .team { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* Banner: KAIROS as a full-width wordmark, one subheadline, then the buttons.
+   Sections below use the Big headings treatment. */
+.banner { padding: clamp(8px, 2vw, 24px) 0 0; container-type: inline-size; }
+.banner-name {
+  font-size: 33.5cqw !important; line-height: 0.86 !important; letter-spacing: -0.04em !important;
+  margin: 0 0 clamp(20px, 2.5vw, 32px) -0.04em !important; font-weight: 800; white-space: nowrap;
+}
+.banner-sub { font-size: clamp(20px, 2.2vw, 28px); line-height: 1.3; color: var(--ink-strong); margin: 0 0 28px; max-width: 34ch; text-wrap: balance; }
+.look-min .banner-name { font-family: var(--mono); text-transform: uppercase; font-weight: 500; letter-spacing: -0.02em !important; font-size: 29.1cqw !important; line-height: 0.9 !important; }
+.look-min .banner-sub { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.02em; font-size: clamp(18px, 1.9vw, 24px); }
+main.lay-banner .hero { padding: clamp(20px, 3vw, 40px) 0 clamp(16px, 2vw, 24px); }
+.banner-row { display: flex; justify-content: space-between; align-items: center; gap: 20px 40px; flex-wrap: wrap; }
+.banner-row .banner-sub { margin: 0; }
+.banner-row .hero-ctas { flex: none; }
+/* Sections below use the Compact spacing so the page fits on fewer screens */
+main.lay-banner .band { padding: clamp(36px, 4.5vw, 56px) 0 0; }
+main.lay-banner .band:last-child { padding-bottom: clamp(48px, 6vw, 72px); }
+main.lay-banner .band-title { font-size: 20px; color: var(--ink-strong); margin: 0 0 20px; }
+main.lay-banner .flow { gap: 40px; }
+main.lay-banner .flow li, main.lay-banner .flow li + li { padding: 0; }
+main.lay-banner .flow h3 { font-size: 16px; margin: 0 0 6px; }
+main.lay-banner .flow-n { margin-bottom: 8px; }
+main.lay-banner .flow p, main.lay-banner .team p { color: var(--ink); font-size: 15.5px; }
+main.lay-banner .access-item { padding-top: 0; }
+main.lay-banner .access-item h3 { font-size: 15px; margin-bottom: 6px; }
+main.lay-banner .sample-note { margin: -12px 0 16px; }
+
+/* Bleed banner (after mantis-llm-gateway.github.io): an oversized, faded wordmark
+   centred on the viewport and cropped off both edges; subheadline and buttons centred below. */
+main.lay-bleed .hero { overflow: hidden; padding: 0 0 clamp(28px, 3vw, 44px); }
+.bleed { text-align: left; }
+.bleed-row { width: 100vw; margin-left: calc(50% - 50vw); display: flex; justify-content: center; }
+.bleed-name { margin-top: -0.16em !important; }
+.bleed-name {
+  flex: none; white-space: nowrap; margin: 0; font-weight: 800;
+  font-size: 39vw !important; line-height: 0.82 !important; letter-spacing: -0.03em !important;
+  color: color-mix(in srgb, var(--ink-strong) 16%, transparent) !important;
+}
+.look-min .bleed-name { font-family: var(--mono); text-transform: uppercase; font-weight: 500; font-size: 32vw !important; letter-spacing: 0 !important; line-height: 0.9 !important; }
+.bleed-sub { font-size: clamp(18px, 1.9vw, 24px); line-height: 1.4; color: var(--ink-strong); margin: 0; max-width: 34ch; text-wrap: balance; }
+.bleed-line { margin-top: clamp(16px, 2vw, 28px); }
+.look-min .bleed-sub { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.02em; }
+
+/* Sections below: same compact treatment as Banner */
+main.lay-bleed .band { padding: clamp(36px, 4.5vw, 56px) 0 0; }
+main.lay-bleed .band:last-child { padding-bottom: clamp(48px, 6vw, 72px); }
+main.lay-bleed .band-title { font-size: 20px; color: var(--ink-strong); margin: 0 0 20px; }
+main.lay-bleed .flow { gap: 40px; }
+main.lay-bleed .flow li, main.lay-bleed .flow li + li { padding: 0; }
+main.lay-bleed .flow h3 { font-size: 16px; margin: 0 0 6px; }
+main.lay-bleed .flow-n { margin-bottom: 8px; }
+main.lay-bleed .flow p, main.lay-bleed .team p { color: var(--ink); font-size: 15.5px; }
+main.lay-bleed .access-item h3 { font-size: 15px; margin-bottom: 6px; }
+main.lay-bleed .sample-note { margin: -12px 0 16px; }
+main.lay-bleed .team { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 860px) { main.lay-bleed .team { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .banner-row .hero-ctas { flex: 1 1 100%; flex-wrap: wrap; } }

@@ -1,0 +1,151 @@
+/*
+  VOICE   Calm, exact engineering explainer. Reads like a good technical blog, not a pitch.
+  IDEA    Facts have lifespans. The site behaves like a validity ledger you can scrub through time.
+  PICTURE Hero timeline: three episodes, three fact bars, a draggable "as of" line and a live answer.
+  COLOUR  Oxford blue + white. Magenta marks only "true right now". Retired facts go grey and struck.
+  TYPE    Red Hat Display (titles), Red Hat Text (reading), Red Hat Mono (system data only).
+  LAYOUT  Left-aligned. Reading column 66ch; figures break wider to 940px. Sticky contents above 1080px.
+*/
+
+/* ---------- Tokens: three looks, applied per region (hero vs reading) ---------- */
+.tone-light {
+  --bg: #ffffff;
+  --surface: #f3f5fa;
+  --surface-2: #e8ecf5;
+  --ink: #15203b;
+  --ink-strong: #0b1f4b;
+  --muted: #56617d;
+  --rule: #dde2ee;
+  --valid: #1f4fd1;
+  --valid-soft: #dfe7fc;
+  --retired: #9aa3b8;
+  --now: #d10f57;
+  --now-soft: #fde4ee;
+  --focus: #1f4fd1;
+}
+.tone-night {
+  --bg: #070f26;
+  --surface: #0d1937;
+  --surface-2: #142347;
+  --ink: #dfe5f3;
+  --ink-strong: #ffffff;
+  --muted: #94a0bf;
+  --rule: #1d2b52;
+  --valid: #84a7ff;
+  --valid-soft: #16295a;
+  --retired: #56648a;
+  --now: #ff4f8f;
+  --now-soft: #3a1030;
+  --focus: #84a7ff;
+}
+.tone-oxford {
+  --bg: #0b1f4b;
+  --surface: #12295e;
+  --surface-2: #19336f;
+  --ink: #e4eaf7;
+  --ink-strong: #ffffff;
+  --muted: #a5b3d4;
+  --rule: #24407e;
+  --valid: #9db8ff;
+  --valid-soft: #1d3a7a;
+  --retired: #6b7ca8;
+  --now: #ff5a96;
+  --now-soft: #4a1640;
+  --focus: #ffffff;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 80px; }
+body {
+  margin: 0;
+  font: 17px/1.65 'Red Hat Text', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+.region { background: var(--bg); color: var(--ink); }
+h1, h2, h3, h4 {
+  font-family: 'Red Hat Display', system-ui, sans-serif;
+  color: var(--ink-strong);
+  line-height: 1.12;
+  text-wrap: balance;
+  margin: 0;
+}
+p { margin: 0 0 1.1em; }
+a { color: var(--valid); text-underline-offset: 3px; }
+code, .mono { font-family: 'Red Hat Mono', ui-monospace, monospace; font-size: 0.88em; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+button { font: inherit; color: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 max(5vw, 20px); }
+
+/* ---------- Nav ---------- */
+.nav { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--rule); }
+.nav .wrap { display: flex; align-items: center; gap: 28px; min-height: 64px; flex-wrap: wrap; }
+.wordmark {
+  font: 800 22px/1 'Red Hat Display', sans-serif;
+  color: var(--ink-strong);
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px;
+  letter-spacing: -0.01em;
+}
+.nav-links { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.nav-links a {
+  color: var(--muted); text-decoration: none; font-weight: 500;
+  padding: 10px 12px; border-radius: 8px; font-size: 15px;
+}
+.nav-links a:hover { color: var(--ink-strong); }
+.nav-links a[aria-current='page'] { color: var(--ink-strong); background: var(--surface); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px;
+  border-radius: 10px; font-weight: 600; font-size: 16px; text-decoration: none;
+  border: 1px solid var(--rule); color: var(--ink-strong); background: transparent; cursor: pointer;
+}
+.btn.primary { background: var(--now); border-color: var(--now); color: #fff; }
+.btn:hover { filter: brightness(1.08); }
+
+/* ---------- Look switcher (prototype only) ---------- */
+.look-switch {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50;
+  display: flex; align-items: center; gap: 4px; padding: 6px;
+  background: #ffffff; color: #15203b; border: 1px solid #c9d0e2;
+  border-radius: 12px; box-shadow: 0 6px 24px rgba(7, 15, 38, 0.22);
+  font-size: 14px;
+}
+.look-switch span { padding: 0 8px 0 6px; color: #56617d; }
+.look-switch button {
+  border: 0; background: transparent; padding: 8px 12px; border-radius: 8px; cursor: pointer; min-height: 38px;
+}
+.look-switch button[aria-pressed='true'] { background: #0b1f4b; color: #fff; }
+
+/* ---------- Footer ---------- */
+.footer { border-top: 1px solid var(--rule); padding: 40px 0 96px; color: var(--muted); font-size: 15px; }
+.footer .wrap { display: flex; gap: 24px; flex-wrap: wrap; justify-content: space-between; }
+@media (max-width: 600px) {
+  .nav .wrap { gap: 4px 16px; padding-top: 8px; padding-bottom: 6px; }
+  .nav-links { margin-left: -12px; }
+  .look-switch { left: 8px; right: 8px; bottom: 8px; justify-content: center; font-size: 13px; }
+  .look-switch button { padding: 8px 8px; }
+}
+.look-switch .ls-toggle { color: #56617d; display: inline-flex; gap: 6px; align-items: center; }
+.look-switch .ls-toggle span { font-size: 16px; line-height: 1; }
+.look-switch .ls-toggle[aria-expanded='false'] { color: #15203b; }
+
+/* "Claude's text" highlighting (prototype only) */
+.look-switch .mine-toggle { margin-left: 6px; border-left: 1px solid #dde2ee; border-radius: 0 8px 8px 0; }
+.look-switch .mine-toggle[aria-pressed='true'] { background: #ffd60a; color: #000; }
+.show-mine .mine {
+  background: rgba(255, 214, 10, 0.45); box-shadow: 0 0 0 2px rgba(255, 214, 10, 0.45); border-radius: 2px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.show-mine .mine-fig { outline: 3px dashed #e6b800; outline-offset: 4px; }
+/* Everything on the landing page was written by Claude */
+.show-mine.page-home main :is(h1, h2, h3, p, .btn, code, .hero-name, .banner-name, .bleed-name) {
+  background: rgba(255, 214, 10, 0.45); box-shadow: 0 0 0 2px rgba(255, 214, 10, 0.45);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}

@@ -1,0 +1,341 @@
+import './bench.css'
+
+// Section 8 benchmarking chart options. All numbers from kairos-benchmarking-compilation.md (Dec 10, 2026).
+
+/* ---------- shared pieces ---------- */
+function HBars({ title, rows, min = 0, max, fmt }) {
+  const pos = (v) => ((v - min) / (max - min)) * 100
+  return (
+    <figure className="mine-fig dg bx">
+      <p className="dg-k">{title}</p>
+      <div className="bx-bars">
+        {rows.map((r) => (
+          <div key={r.label} className={`bx-row${r.ours ? ' ours' : ''}${r.dim ? ' dim' : ''}`}>
+            <span className="bx-lab">{r.label}</span>
+            <span className={`bx-track${min < 0 ? ' signed' : ''}`} style={{ '--zero': `${pos(0)}%` }}>
+              <span className={`bx-bar${r.v < 0 ? ' neg' : ''}`} style={{ left: `${pos(Math.min(0, r.v))}%`, width: `${pos(Math.max(0, r.v)) - pos(Math.min(0, r.v))}%` }} />
+            </span>
+            <span className="bx-val">{fmt(r.v)}</span>
+          </div>
+        ))}
+      </div>
+    </figure>
+  )
+}
+
+// Scatter with a log x-axis (context tokens) and linear y (accuracy %)
+function Scatter({ title, pts, xTicks, xMin, xMax, yMin, yMax, yTicks, xLabel, linear = false, note }) {
+  const W = 640, H = 340, L = 48, R = 24, T = 16, B = 44
+  const x = linear
+    ? (v) => L + ((v - xMin) / (xMax - xMin)) * (W - L - R)
+    : (v) => L + ((Math.log10(v) - Math.log10(xMin)) / (Math.log10(xMax) - Math.log10(xMin))) * (W - L - R)
+  const y = (v) => T + (1 - (v - yMin) / (yMax - yMin)) * (H - T - B)
+  return (
+    <figure className="mine-fig dg bx">
+      <p className="dg-k">{title}</p>
+      <svg className="bx-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+        {yTicks.map((t) => (
+          <g key={t}>
+            <line className="bx-grid" x1={L} x2={W - R} y1={y(t)} y2={y(t)} />
+            <text className="bx-tick" x={L - 8} y={y(t) + 4} textAnchor="end">{t}%</text>
+          </g>
+        ))}
+        {xTicks.map((t) => (
+          <text key={t} className="bx-tick" x={x(t)} y={H - B + 18} textAnchor="middle">{t >= 1000 ? `${t / 1000}k` : t}</text>
+        ))}
+        <text className="bx-axis" x={(L + W - R) / 2} y={H - 6} textAnchor="middle">{xLabel}</text>
+        {pts.map((p) => (
+          <g key={p.label} className={p.ours ? 'ours' : ''}>
+            <circle className="bx-dot" cx={x(p.x)} cy={y(p.y)} r={p.ours ? 7 : 5.5} />
+            <text className="bx-pl" x={x(p.x) + (p.above ? 0 : p.left ? -12 : 12)} y={y(p.y) + (p.above ? -14 : 4)} textAnchor={p.above ? 'middle' : p.left ? 'end' : 'start'}>
+              {p.label.split(', ')[0]}{p.label.includes(', ') && <tspan className="bx-model">, {p.label.split(', ')[1]}</tspan>}
+            </text>
+          </g>
+        ))}
+      </svg>
+      {note && <p className="dg-k bx-note">{note}</p>}
+    </figure>
+  )
+}
+
+// Before -> after dumbbells
+function Dumbbell({ title, rows, min = 0, max, fmt, before }) {
+  return (
+    <figure className="mine-fig dg bx">
+      <p className="dg-k">{title}</p>
+      <div className="bx-db-key"><span className="bx-key before">{before}</span><span className="bx-key after">Kairos</span></div>
+      <div className="bx-bars">
+        {rows.map((r) => {
+          const a = ((r.a - min) / (max - min)) * 100, b = ((r.b - min) / (max - min)) * 100
+          return (
+            <div key={r.label} className="bx-row db">
+              <span className="bx-lab">{r.label}</span>
+              <span className="bx-track db">
+                <span className="bx-link" style={{ left: `${Math.min(a, b)}%`, width: `${Math.abs(b - a)}%` }} />
+                <span className="bx-pt before" style={{ left: `${a}%` }} />
+                <span className="bx-pt after" style={{ left: `${b}%` }} />
+              </span>
+              <span className="bx-val">{fmt(r.a)} → <b>{fmt(r.b)}</b></span>
+            </div>
+          )
+        })}
+      </div>
+    </figure>
+  )
+}
+
+/* ---------- A. LoCoMo accuracy vs published systems ---------- */
+export function BenchLocomoBars() {
+  return (
+    <HBars
+      title="LoCoMo accuracy (1,540 questions)"
+      max={100}
+      fmt={(v) => `${v.toFixed(1)}%`}
+      rows={[
+        { label: 'Kairos', v: 90.8, ours: true },
+        { label: 'Zep Smart Context', v: 86.5 },
+        { label: 'Zep / Graphiti facts', v: 75.1 },
+        { label: 'Full context', v: 72.9 },
+        { label: 'Mem0 graph', v: 68.4 },
+        { label: 'Mem0 vector', v: 66.9 },
+      ]}
+    />
+  )
+}
+
+/* ---------- B. LoCoMo accuracy vs context size ---------- */
+export function BenchLocomoScatter() {
+  return (
+    <Scatter
+      linear
+      title="LoCoMo accuracy vs. context window size"
+      xLabel="Context tokens"
+      xMin={1000} xMax={6000} xTicks={[1000, 2000, 3000, 4000, 5000, 6000]}
+      yMin={65} yMax={100} yTicks={[70, 80, 90, 100]}
+      note="Full context: 26,031 tokens, 72.9%"
+      pts={[
+        { label: 'Kairos', x: 2185, y: 90.8, ours: true },
+        { label: 'Zep (2026)', x: 5760, y: 94.7, left: true },
+        { label: 'Zep / Graphiti facts', x: 1600, y: 75.1 },
+        { label: 'Mem0 graph', x: 3600, y: 68.4 },
+        { label: 'Mem0 vector', x: 1800, y: 66.9 },
+      ]}
+    />
+  )
+}
+
+/* ---------- C. LongMemEval-S accuracy vs context size ---------- */
+export function BenchLmeScatter() {
+  return (
+    <Scatter
+      linear
+      title="LongMemEval-S accuracy vs. context window size"
+      xLabel="Context tokens"
+      xMin={1000} xMax={6000} xTicks={[1000, 2000, 3000, 4000, 5000, 6000]}
+      yMin={65} yMax={100} yTicks={[70, 80, 90, 100]}
+      note="Full context: ~115,000 tokens, 60.2%"
+      pts={[
+        { label: 'Kairos', x: 2614, y: 90.0, ours: true },
+        { label: 'Zep (2026)', x: 4408, y: 90.2 },
+        { label: 'Supermemory, Claude Sonnet 5.5', x: 5012, y: 94.0, above: true },
+        { label: 'Zep (2025 paper)', x: 2000, y: 71.2 },
+      ]}
+    />
+  )
+}
+
+/* ---------- D. Search latency ---------- */
+export function BenchLatency() {
+  return (
+    <HBars
+      title="Search latency, p95 (lower is better)"
+      max={1440}
+      fmt={(v) => `${v.toLocaleString()} ms`}
+      rows={[
+        { label: 'Kairos', v: 92, ours: true },
+        { label: 'Zep', v: 155 },
+        { label: 'Kairos, OpenAI embeddings', v: 656 },
+        { label: 'Mem0 vector', v: 1440 },
+      ]}
+    />
+  )
+}
+
+/* ---------- E. Context window: full history vs Kairos, area to scale ---------- */
+export function BenchContextBlocks() {
+  const big = 260
+  const small = Math.round(big * Math.sqrt(2614 / 115000))
+  return (
+    <figure className="mine-fig dg bx">
+      <p className="dg-k">Context window per question, LongMemEval-S (area to scale)</p>
+      <div className="bx-blocks">
+        <div className="bx-block">
+          <span className="bx-sq full" style={{ width: big, height: big }} />
+          <span className="bx-bl">Full history</span>
+          <span className="bx-bn">~115,000 tokens</span>
+        </div>
+        <div className="bx-block">
+          <span className="bx-sq kairos" style={{ width: small, height: small }} />
+          <span className="bx-bl">Kairos</span>
+          <span className="bx-bn">2,614 tokens</span>
+        </div>
+      </div>
+    </figure>
+  )
+}
+
+/* ---------- F. LoCoMo accuracy over 12 iterations ---------- */
+const PROG = [
+  ['AC v2', 75.5], ['Re-ingest', 79.5], ['+Summaries', 80.7], ['50 facts', 81.0], ['Fact endpoints', 81.2],
+  ['Whole episodes', 85.2], ['Excerpts r=2', 88.1], ['Excerpts r=1', 88.4], ['Kairos Context', 88.0],
+  ['Joint Extractor', 89.9], ['Event protection', 90.1], ['Final', 90.8],
+]
+export function BenchProgression() {
+  const W = 640, H = 320, L = 48, R = 24, T = 20, B = 30
+  const yMin = 70, yMax = 95
+  const x = (i) => L + (i / (PROG.length - 1)) * (W - L - R)
+  const y = (v) => T + (1 - (v - yMin) / (yMax - yMin)) * (H - T - B)
+  const d = PROG.map(([, v], i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(' ')
+  const callouts = { 0: 'below', 5: 'right', 6: 'above', 11: 'above' }
+  return (
+    <figure className="mine-fig dg bx">
+      <p className="dg-k">LoCoMo accuracy across 12 iterations</p>
+      <svg className="bx-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="LoCoMo accuracy across 12 iterations">
+        {[70, 80, 90].map((t) => (
+          <g key={t}>
+            <line className="bx-grid" x1={L} x2={W - R} y1={y(t)} y2={y(t)} />
+            <text className="bx-tick" x={L - 8} y={y(t) + 4} textAnchor="end">{t}%</text>
+          </g>
+        ))}
+        <line className="bx-ref" x1={L} x2={W - R} y1={y(86.5)} y2={y(86.5)} />
+        <text className="bx-reft" x={L + 6} y={y(86.5) + 16}>Zep Smart Context 86.5%</text>
+        <path className="bx-line" d={d} />
+        {PROG.map(([lab, v], i) => (
+          <g key={lab}>
+            <circle className={`bx-dot${i === PROG.length - 1 ? ' fin' : ''}`} cx={x(i)} cy={y(v)} r={i === PROG.length - 1 ? 6.5 : 4.5} />
+            {callouts[i] && (
+              <text className="bx-pl" x={x(i) + (callouts[i] === 'right' ? 12 : callouts[i] === 'below' ? 8 : -8)} y={y(v) + (callouts[i] === 'below' ? 20 : callouts[i] === 'right' ? 4 : -12)} textAnchor={callouts[i] === 'above' ? 'end' : 'start'}>
+                {lab} {v}%
+              </text>
+            )}
+          </g>
+        ))}
+        <text className="bx-tick" x={x(0)} y={H - 6} textAnchor="start">Iteration 1</text>
+        <text className="bx-tick" x={x(PROG.length - 1)} y={H - 6} textAnchor="end">Iteration 12</text>
+      </svg>
+    </figure>
+  )
+}
+
+/* ---------- G. Chat ingestion cost ---------- */
+export function BenchCost() {
+  return (
+    <HBars
+      title="Chat ingestion cost per 1,000 sessions (lower is better)"
+      max={5.5}
+      fmt={(v) => `$${v.toFixed(2)}`}
+      rows={[
+        { label: 'Kairos', v: 2.65, ours: true },
+        { label: 'Mem0', v: 3.55 },
+        { label: 'Graphiti, uncached', v: 5.5 },
+      ]}
+    />
+  )
+}
+
+/* ---------- H. LoCoMo by question category, before -> after ---------- */
+export function BenchCategories() {
+  return (
+    <Dumbbell
+      title="LoCoMo accuracy by question type"
+      before="Early baseline"
+      min={50}
+      max={100}
+      fmt={(v) => `${v.toFixed(1)}%`}
+      rows={[
+        { label: 'Single-hop', a: 81.2, b: 95.2 },
+        { label: 'Temporal', a: 77.6, b: 91.0 },
+        { label: 'Multi-hop', a: 83.7, b: 86.5 },
+        { label: 'Open-domain', a: 58.3, b: 63.5 },
+      ]}
+    />
+  )
+}
+
+/* ---------- I. Episodes that produced no facts ---------- */
+export function BenchZeroFact() {
+  return (
+    <Dumbbell
+      title="Episodes that produced zero facts (lower is better)"
+      before="No configuration"
+      max={60}
+      fmt={(v) => `${v.toFixed(1)}%`}
+      rows={[
+        { label: 'Engineering team', a: 53, b: 8 },
+        { label: 'LongMemEval-S', a: 41, b: 2.2 },
+        { label: 'Healthcare', a: 29.1, b: 0 },
+      ]}
+    />
+  )
+}
+
+/* ---------- LongMemEval-S accuracy (bars, like A) ---------- */
+export function BenchLmeBars() {
+  return (
+    <HBars
+      title="LongMemEval-S accuracy"
+      max={100}
+      fmt={(v) => `${v.toFixed(1)}%`}
+      rows={[
+        { label: 'Zep (2026)', v: 90.2 },
+        { label: 'Kairos', v: 90.0, ours: true },
+        { label: 'Mastra OM', v: 84.2 },
+        { label: 'Zep (2025 paper)', v: 71.2 },
+        { label: 'Full context', v: 60.2 },
+      ]}
+    />
+  )
+}
+
+/* ---------- accuracy gained over the full-context baseline, per 1,000 context tokens
+   = (accuracy % - full-context accuracy %) / (context tokens / 1000) ---------- */
+function GainPerToken({ title, base, systems }) {
+  const rows = systems
+    .map((r) => ({ ...r, v: Math.round(((r.acc - base) / (r.tok / 1000)) * 10) / 10 }))
+    .sort((a, b) => b.v - a.v)
+  const lo = Math.min(0, ...rows.map((r) => r.v))
+  const hi = Math.max(...rows.map((r) => r.v))
+  return (
+    <HBars title={title} min={lo} max={hi} rows={rows}
+      fmt={(v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`} />
+  )
+}
+export function BenchLocomoPerToken() {
+  return (
+    <GainPerToken
+      title="LoCoMo accuracy gained over full context, per 1,000 tokens"
+      base={72.9}
+      systems={[
+        { label: 'Kairos', acc: 90.8, tok: 2185, ours: true },
+        { label: 'Zep (2026)', acc: 94.7, tok: 5760 },
+        { label: 'Zep / Graphiti facts', acc: 75.1, tok: 1600 },
+        { label: 'Mem0 graph', acc: 68.4, tok: 3600 },
+        { label: 'Mem0 vector', acc: 66.9, tok: 1800 },
+      ]}
+    />
+  )
+}
+export function BenchLmePerToken() {
+  return (
+    <GainPerToken
+      title="LongMemEval-S accuracy gained over full context, per 1,000 tokens"
+      base={60.2}
+      systems={[
+        { label: 'Kairos', acc: 90.0, tok: 2614, ours: true },
+        { label: 'Zep (2026)', acc: 90.2, tok: 4408 },
+        { label: 'Zep (2025 paper)', acc: 71.2, tok: 2000 },
+        { label: 'Mastra OM', acc: 84.2, tok: 30000 },
+      ]}
+    />
+  )
+}
