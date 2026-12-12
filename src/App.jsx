@@ -61,11 +61,13 @@ export default function App() {
       {page === 'case-study' && <CaseStudy tones={tones} section={route.section} />}
       {page === 'quick-start' && <DocPage key="qs" tones={tones} doc={{ ...QUICK_START, route: 'quick-start' }} />}
       {page === 'api' && <DocPage key="api" tones={tones} doc={{ ...API, route: 'api' }} />}
-      <footer className={`region footer ${tones.hero} ${page === 'home' ? 'lay-bleed' : ''}`}>
-        <div className="wrap">
-          <span>Kairos is open source and self-hosted.</span>
-        </div>
-      </footer>
+      {page !== 'home' && (
+        <footer className={`region footer ${tones.hero}`}>
+          <div className="wrap">
+            <span>Kairos is open source and self-hosted.</span>
+          </div>
+        </footer>
+      )}
     </div>
   )
 }

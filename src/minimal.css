@@ -62,7 +62,7 @@
 .min-pill a:hover { color: var(--ink-strong); }
 
 /* ---------- Home ---------- */
-.mh { max-width: none; padding: 0 max(4vw, 20px); }
+.mh { max-width: none; padding: 0 max(calc(4 * var(--vw, 1vw)), 20px); }
 .mh > section { max-width: 1240px; margin-left: auto; margin-right: auto; }
 .mh-top { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
 .mh-top .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-strong); font-weight: 500; }
@@ -153,10 +153,10 @@
 
 
 /* ===== Landing page (shared Home component) in the minimal look ===== */
-.look-min .hero { padding: clamp(48px, 7vw, 96px) 0 clamp(40px, 5vw, 64px); }
-.look-min .hero h1 { font-family: var(--mono); text-transform: uppercase; font-weight: 500; letter-spacing: 0.01em; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.2; color: var(--ink-strong); }
+.look-min .hero { padding: clamp(48px, calc(7 * var(--vw, 1vw)), 96px) 0 clamp(40px, calc(5 * var(--vw, 1vw)), 64px); }
+.look-min .hero h1 { font-family: var(--mono); text-transform: uppercase; font-weight: 500; letter-spacing: 0.01em; font-size: clamp(26px, calc(3.2 * var(--vw, 1vw)), 40px); line-height: 1.2; color: var(--ink-strong); }
 .look-min .hero-sub { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.04em; font-size: 15px; line-height: 1.7; color: var(--muted); }
-.look-min .hero-name { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; font-size: clamp(24px, 2.4vw, 30px); color: var(--ink-strong); }
+.look-min .hero-name { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; font-size: clamp(24px, calc(2.4 * var(--vw, 1vw)), 30px); color: var(--ink-strong); }
 .look-min .hero .lede { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.04em; font-size: 15px; line-height: 1.7; color: var(--ink-strong); }
 .look-min .btn { border-radius: 4px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.04em; font-size: 13px; font-weight: 500; text-decoration: none; }
 .look-min .btn.primary { background: var(--ink-strong); border-color: var(--ink-strong); color: var(--bg); }

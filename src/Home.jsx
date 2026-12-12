@@ -24,28 +24,38 @@ const ACCESS = [
   { name: 'MCP server', code: '/mcp' },
 ]
 
-import { useCallback, useRef, useState } from 'react'
-import StoryGraph from './figures/StoryGraph.jsx'
+import { useEffect, useRef, useState } from 'react'
 import MarginGraph from './figures/MarginGraph.jsx'
 
-// Graph versions to compare (temporary switcher).
-const GRAPHS = { A: 'Centerpiece', B: 'Margins', C: 'Margins, on scroll' }
-function loadGraph() {
-  try { const g = localStorage.getItem('kairos-graph'); if (GRAPHS[g]) return g } catch {}
-  return 'A'
+// On wide screens the home page is laid out at a fixed design width and zoomed to fit the window,
+// so the text column and the margin graph keep the same proportions at every window size.
+// Below LOCK_MIN the page uses its normal responsive layout and shows no graph.
+const DESIGN_W = 1600
+const LOCK_MIN = 1024
+
+function useLockScale() {
+  const get = () => {
+    const w = document.documentElement.clientWidth
+    return w >= LOCK_MIN ? w / DESIGN_W : 0
+  }
+  const [scale, setScale] = useState(get)
+  useEffect(() => {
+    const on = () => setScale(get())
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return scale
 }
 
 export default function Home({ tones, layout = 'current' }) {
   const merged = layout === 'merged'
   const mainRef = useRef(null)
-  const [graph, setGraphState] = useState(loadGraph)
-  const [fits, setFits] = useState(false)
-  const onFit = useCallback((f) => setFits(f), [])
-  const setGraph = (g) => { setGraphState(g); try { localStorage.setItem('kairos-graph', g) } catch {} }
-  const margin = graph !== 'A' && fits
+  const scale = useLockScale()
+  const locked = scale > 0
+  const lockStyle = locked ? { width: DESIGN_W, zoom: scale, '--vw': `${DESIGN_W / 100}px` } : undefined
   return (
-    <main ref={mainRef} className={`lay-${layout} ${tones.read}${margin ? ' has-margin' : ''}`}>
-      {graph !== 'A' && <MarginGraph mainRef={mainRef} mode={graph === 'C' ? 'scroll' : 'timed'} onFit={onFit} />}
+    <main ref={mainRef} className={`lay-${layout} ${tones.read}${locked ? ' has-margin locked' : ''}`} style={lockStyle}>
+      {locked && <MarginGraph mainRef={mainRef} />}
       <section className={`region hero ${tones.hero}`}>
         <div className="wrap">
           {layout === 'bleed' ? (
@@ -87,12 +97,6 @@ export default function Home({ tones, layout = 'current' }) {
           )}
         </div>
       </section>
-
-      {!margin && (
-        <section className={`region story-band ${tones.read}`} aria-hidden="true">
-          <StoryGraph />
-        </section>
-      )}
 
       <section className={`region band ${tones.read}`}>
         <div className="wrap">
@@ -162,13 +166,11 @@ export default function Home({ tones, layout = 'current' }) {
           </ul>
         </div>
       </section>
-      <div className="look-switch graph-switch" role="group" aria-label="Compare graph versions">
-        <span className="ls-label">Graph</span>
-        {Object.entries(GRAPHS).map(([k, label]) => (
-          <button key={k} aria-pressed={graph === k} onClick={() => setGraph(k)}>{k}. {label}</button>
-        ))}
-        {graph !== 'A' && !fits && <span className="ls-note">Window too narrow, showing A</span>}
-      </div>
+      <footer className={`region footer ${tones.hero} lay-bleed`}>
+        <div className="wrap">
+          <span>Kairos is open source and self-hosted.</span>
+        </div>
+      </footer>
     </main>
   )
 }

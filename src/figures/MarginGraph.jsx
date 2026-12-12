@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import './story.css'
 
 // Home page graph that runs through the page margins in a U: down the left margin from under the
@@ -14,7 +14,9 @@ const BRANCH = {
   Search: ['BM25', 'Vector similarity', 'Graph traversal'],
   'HTTP API': ['Python SDK'],
 }
-const EDGES = [
+// The build runs in two passes: down the left margin from Kairos to Facts, then a pause, then down the
+// right margin from AI agents, ending with the edge that joins Search to Facts.
+const PASS_1 = [
   ['Kairos', 'is', 'Open source'],
   ['Kairos', 'is', 'Self-hosted'],
   ['Kairos', 'ingests', 'Episodes'],
@@ -26,21 +28,24 @@ const EDGES = [
   ['Facts', 'connect', 'Entities'],
   ['Facts', 'track', 'Event time'],
   ['Facts', 'track', 'System time'],
-  ['Search', 'finds', 'Facts'],
+]
+const PASS_2 = [
+  ['AI agents', 'connect through', 'MCP server'],
+  ['MCP server', 'calls', 'HTTP API'],
+  ['Python SDK', 'calls', 'HTTP API'],
+  ['HTTP API', 'exposes', 'Search'],
   ['Search', 'uses', 'BM25'],
   ['Search', 'uses', 'Vector similarity'],
   ['Search', 'uses', 'Graph traversal'],
-  ['HTTP API', 'exposes', 'Search'],
-  ['Python SDK', 'calls', 'HTTP API'],
-  ['MCP server', 'calls', 'HTTP API'],
-  ['AI agents', 'connect through', 'MCP server'],
+  ['Search', 'finds', 'Facts'],
 ]
+const EDGES = [...PASS_1, ...PASS_2]
+const START_1 = 0.8 // seconds: first edge of pass 1
+const START_2 = START_1 + PASS_1.length * 0.9 + 1.6 // pause after Facts, then AI agents appears
 const ORDER = SPINE.flatMap((id) => [id, ...(BRANCH[id] || [])])
 const R = 18
 const RK = 32
-const STEP = 0.9 // seconds between edges in the timed version
-
-export const MIN_GUTTER = 180
+const STEP = 0.9 // seconds between edges
 
 // layout: geometry of the page in main-relative pixels
 function place({ W, H, gutter, yTop, yBottom }) {
@@ -95,10 +100,8 @@ function edgeGeom(p1, p2, ida, idb) {
   return { d: `M${s[0]},${s[1]} L${e[0]},${e[1]}`, lx: s[0] + (e[0] - s[0]) * t, ly: s[1] + (e[1] - s[1]) * t }
 }
 
-export default function MarginGraph({ mainRef, mode = 'timed', onFit }) {
+export default function MarginGraph({ mainRef }) {
   const [geo, setGeo] = useState(null)
-  const [seen, setSeen] = useState(() => new Set())
-  const svgRef = useRef(null)
 
   // measure the page: where the text column starts, the banner bottom, and the end of the team section
   // runs after mount (not as a layout effect) so the parent's ref to <main> is attached
@@ -107,59 +110,39 @@ export default function MarginGraph({ mainRef, mode = 'timed', onFit }) {
     if (!main) return
     const measure = () => {
       const m = main.getBoundingClientRect()
+      // the page may be zoomed to keep its proportions; convert screen pixels back to page pixels
+      const k = main.offsetWidth ? m.width / main.offsetWidth : 1
       const col = main.querySelector('.band-title') || main.querySelector('.wrap')
       const banner = main.querySelector('.bleed-row')
       const team = main.querySelector('#team')
       if (!col || !banner || !team) return
-      const gutter = col.getBoundingClientRect().left - m.left
-      const W = m.width
-      const yTop = banner.getBoundingClientRect().bottom - m.top + 40
-      const yBottom = team.getBoundingClientRect().bottom - m.top + 70
-      const g = { W, H: m.height, gutter, yTop, yBottom }
-      setGeo(g)
-      onFit?.(gutter >= MIN_GUTTER)
+      const gutter = (col.getBoundingClientRect().left - m.left) / k
+      const yTop = (banner.getBoundingClientRect().bottom - m.top) / k + 40
+      const yBottom = (team.getBoundingClientRect().bottom - m.top) / k + 70
+      setGeo({ W: m.width / k, H: m.height / k, gutter, yTop, yBottom })
     }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(main)
     window.addEventListener('resize', measure)
     return () => { ro.disconnect(); window.removeEventListener('resize', measure) }
-  }, [mainRef, onFit])
+  }, [mainRef])
 
-  const lay = geo && geo.gutter >= MIN_GUTTER ? place(geo) : null
-
-  // scroll version: a node appears once it is 85% of the way up the window
-  useEffect(() => {
-    if (mode !== 'scroll' || !lay) return
-    const check = () => {
-      const top = mainRef.current.getBoundingClientRect().top
-      const line = innerHeight * 0.85
-      setSeen((prev) => {
-        const next = new Set(prev)
-        ORDER.forEach((id) => { if (lay.pos[id][1] + top < line) next.add(id) })
-        return next.size === prev.size ? prev : next
-      })
-    }
-    check()
-    window.addEventListener('scroll', check, { passive: true })
-    return () => window.removeEventListener('scroll', check)
-  }, [mode, lay && Math.round(lay.W), lay && Math.round(lay.H)])
+  const lay = geo ? place(geo) : null
 
   if (!lay) return null
   const { pos, W, H } = lay
 
-  // timed version: Kairos first, then each edge in order; a node appears with its first edge
-  const appear = { Kairos: 0.2 }
+  // Kairos and AI agents each start a pass; every other node appears with its first edge
+  const at = EDGES.map((_, i) => (i < PASS_1.length ? START_1 + i * STEP : START_2 + 0.6 + (i - PASS_1.length) * STEP))
+  const appear = { Kairos: 0.2, 'AI agents': START_2 }
   EDGES.forEach(([a, , b], i) => {
-    const t = 0.8 + i * STEP
-    if (appear[a] === undefined) appear[a] = t + 0.35
-    if (appear[b] === undefined) appear[b] = t + 0.35
+    if (appear[a] === undefined) appear[a] = at[i] + 0.35
+    if (appear[b] === undefined) appear[b] = at[i] + 0.35
   })
-  const on = (id) => (mode === 'scroll' ? seen.has(id) : true)
-  const delay = (t) => (mode === 'scroll' ? '0s' : `${t}s`)
 
   return (
-    <svg ref={svgRef} className="margin-graph" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+    <svg className="margin-graph" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
       <defs>
         <marker id="mg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
           <path d="M0 1 L9 5 L0 9 Z" className="story-mk" />
@@ -167,9 +150,8 @@ export default function MarginGraph({ mainRef, mode = 'timed', onFit }) {
       </defs>
       {EDGES.map(([a, rel, b], i) => {
         const g = edgeGeom(pos[a], pos[b], a, b)
-        const show = on(a) && on(b)
         return (
-          <g key={i} className={`story-edge${show ? '' : ' off'}`} style={{ '--d': delay(0.8 + i * STEP) }}>
+          <g key={i} className="story-edge" style={{ '--d': `${at[i]}s` }}>
             <path d={g.d} pathLength="1" markerEnd="url(#mg-arrow)" />
             <text x={g.lx} y={g.ly - 6} textAnchor="middle">{rel}</text>
           </g>
@@ -178,7 +160,7 @@ export default function MarginGraph({ mainRef, mode = 'timed', onFit }) {
       {ORDER.map((id) => {
         const [x, y] = pos[id]
         return (
-          <g key={id} className={`story-node${id === 'Kairos' ? ' hub' : ''}${on(id) ? '' : ' off'}`} style={{ '--d': delay(appear[id]) }}>
+          <g key={id} className={`story-node${id === 'Kairos' ? ' hub' : ''}`} style={{ '--d': `${appear[id]}s` }}>
             <circle cx={x} cy={y} r={rad(id)} />
             {id === 'Kairos'
               ? <text x={x} y={y + 5} textAnchor="middle">Kairos</text>

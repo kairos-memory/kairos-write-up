@@ -29,8 +29,10 @@
 /* background-coloured halo so labels stay readable where lines cross them */
 .story-edge text, .story-node:not(.hub) text { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
 
-/* margin version (B, C) */
-main.has-margin { position: relative; isolation: isolate; background: var(--bg); padding-bottom: 220px; }
+/* home page graph in the margins */
+main.has-margin { position: relative; isolation: isolate; background: var(--bg); margin: 0; }
+/* room under the team section for the bottom run of the graph */
+main.has-margin > .footer { margin-top: 220px; }
 main.has-margin > .region { background: transparent; }
 .margin-graph { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; overflow: visible; }
 .margin-graph .story-node text { font-size: 12px; }
@@ -39,7 +41,3 @@ main.has-margin > .region { background: transparent; }
 .margin-graph .story-edge :is(path) { fill: none; }
 .story-edge.off, .story-node.off { animation: none !important; opacity: 0; }
 .story-edge.off :is(line, path) { animation: none; }
-
-/* temporary graph switcher */
-.graph-switch .ls-label { font-size: 12px; padding: 0 6px; opacity: 0.7; }
-.graph-switch .ls-note { font-size: 12px; padding: 0 6px; color: #b00060; }

@@ -80,7 +80,7 @@ button { font: inherit; color: inherit; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 max(5vw, 20px); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 max(calc(5 * var(--vw, 1vw)), 20px); }
 
 /* ---------- Nav ---------- */
 .nav { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--rule); }
