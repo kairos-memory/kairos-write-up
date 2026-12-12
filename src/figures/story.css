@@ -1,6 +1,4 @@
-/* Home page living background: a fixed, faint graph behind the page content */
-.story-band { padding: 8px 0 24px; overflow: hidden; }
-.story { width: 100%; height: auto; display: block; max-height: 78vh; opacity: 0.85; }
+/* Home page graphs: edges draw, then nodes pop in */
 
 .story-edge :is(line, path) { stroke: var(--ink-strong); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .story-mk { fill: var(--ink-strong); }
@@ -25,19 +23,30 @@
   .story-edge, .story-edge text, .story-node { animation: none; opacity: 1; transform: none; }
   .story-edge :is(line, path) { animation: none; stroke-dashoffset: 0; }
 }
-@media (max-width: 760px) { .story-band { display: none; } }
 /* background-coloured halo so labels stay readable where lines cross them */
 .story-edge text, .story-node:not(.hub) text { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
 
-/* home page graph in the margins */
-main.has-margin { position: relative; isolation: isolate; background: var(--bg); margin: 0; }
-/* room under the team section for the bottom run of the graph */
-main.has-margin > .footer { margin-top: 220px; }
-main.has-margin > .region { background: transparent; }
-.margin-graph { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; overflow: visible; }
-.margin-graph .story-node text { font-size: 12px; }
-.margin-graph .story-node.hub text { font-size: 13px; }
-.margin-graph .story-edge text { font-size: 11px; }
-.margin-graph .story-edge :is(path) { fill: none; }
-.story-edge.off, .story-node.off { animation: none !important; opacity: 0; }
-.story-edge.off :is(line, path) { animation: none; }
+/* "How Kairos works" flow graph */
+.flow-fig { margin: 0; width: 100%; }
+.flow-fig-tall { max-width: 420px; }
+.flow-graph { width: 100%; height: 100%; display: block; overflow: visible; }
+.flow-graph .story-edge path { fill: none; }
+.flow-wide .story-node text { font-size: 13px; }
+.flow-wide .story-node.hub text { font-size: 15px; }
+.flow-wide .story-edge text { font-size: 12px; }
+.flow-tall .story-node text { font-size: 13px; }
+.flow-tall .story-node.hub text { font-size: 12px; }
+.flow-tall .story-edge text { font-size: 12px; }
+
+/* the footer sits a band's gap below the team */
+main.lay-bleed > .footer { margin-top: clamp(48px, calc(6 * var(--vw, 1vw)), 72px); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* home page: the text column widens to match the graph, and the tagline fits on one line */
+main.lay-bleed .wrap { max-width: 1440px; }
+main.locked .bleed-sub { max-width: none; white-space: nowrap; }
+
+/* the flow graph builds slower than the shared timing */
+.flow-graph .story-edge :is(line, path) { animation-duration: 0.84s; }
+.flow-graph .story-node { animation-duration: 0.84s; }
+
