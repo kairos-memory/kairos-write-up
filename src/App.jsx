@@ -1,3 +1,4 @@
+import Duck from './Duck.jsx'
 import { useEffect, useState } from 'react'
 import Home from './Home.jsx'
 import CaseStudy, { TOC } from './CaseStudy.jsx'
@@ -6,7 +7,7 @@ import { QUICK_START, API } from './docs/data.js'
 import './minimal.css'
 
 // Minimal look in light or dark. Each page has two kinds of region:
-// "hero" (nav, page header, footer) and "read" (long-form text and figures).
+// "hero" (nav, page header) and "read" (long-form text and figures).
 const THEMES = {
   light: { hero: 'tone-min', read: 'tone-min', min: true },
   dark: { hero: 'tone-min-dark', read: 'tone-min-dark', min: true, dark: true },
@@ -61,13 +62,6 @@ export default function App() {
       {page === 'case-study' && <CaseStudy tones={tones} section={route.section} />}
       {page === 'quick-start' && <DocPage key="qs" tones={tones} doc={{ ...QUICK_START, route: 'quick-start' }} />}
       {page === 'api' && <DocPage key="api" tones={tones} doc={{ ...API, route: 'api' }} />}
-      {page !== 'home' && (
-        <footer className={`region footer ${tones.hero}`}>
-          <div className="wrap">
-            <span>Kairos is open source and self-hosted.</span>
-          </div>
-        </footer>
-      )}
     </div>
   )
 }
@@ -80,7 +74,7 @@ function MinNav({ page, tone, dark, onToggleTheme }) {
   return (
     <nav className={`min-pill ${tone}`} aria-label="Main">
       <a href="#home" className="min-here">
-        <Mark size={14} /> Kairos
+        <Duck className="pill-duck" /> Kairos
       </a>
       {link('#case-study', 'case-study', 'Case study')}
       {link('#quick-start', 'quick-start', 'Quick start')}
@@ -110,11 +104,3 @@ function SunIcon() {
 }
 
 // Logo mark: two fact bars, one closed (retired) and one still open (current).
-export function Mark({ size = 22 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="2" y="5" width="12" height="5" rx="2.5" fill="var(--retired)" />
-      <rect x="9" y="14" width="13" height="5" rx="2.5" fill="var(--now)" />
-    </svg>
-  )
-}

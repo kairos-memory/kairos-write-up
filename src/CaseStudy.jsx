@@ -1,7 +1,7 @@
 import { Children } from 'react'
 import Architecture from './figures/Architecture.jsx'
 import VectorFailures from './figures/VectorFailures.jsx'
-import { TeamScenario, AppLoop, TurnChain, SessionMemory, GraphFixes, TemporalMeta, CompareTable, KG, GraphKinds, VocabGraph, ConfigFig } from './figures/Diagrams.jsx'
+import { TeamScenario, AppLoop, ChatThread, SessionMemory, GraphFixes, TemporalMeta, CompareTable, KG, GraphKinds, VocabGraph, ConfigFig } from './figures/Diagrams.jsx'
 import MissedInvalidation from './figures/MissedInvalidation.jsx'
 import { BenchLocomoScatter, BenchLmeScatter } from './figures/BenchFigs.jsx'
 import './case.css'
@@ -120,7 +120,7 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
 
               <h3>1.2 LLMs are stateless</h3>
               <p><strong>By itself, the LLM remembers nothing between requests:</strong></p>
-              <TurnChain />
+              <ChatThread />
               <p>
                 So if the model itself doesn’t remember anything, how does an application like Claude seem to remember
                 previous conversations?
@@ -131,7 +131,7 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
                 The answer lies in the LLM’s <strong>context window</strong>. Behind the scenes, Claude passes your conversation history to
                 the LLM’s context window, allowing the model to see and “remember” your past messages:
               </p>
-              <TurnChain withHistory />
+              <ChatThread withHistory />
               <p>
                 The context window is how an LLM sees and “remembers” information from previous conversations. So every
                 memory system ultimately boils down to

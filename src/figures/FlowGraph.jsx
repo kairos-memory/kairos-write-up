@@ -18,7 +18,7 @@ EDGES.splice(EDGES.findIndex(([a]) => a === 'HTTP API') + 1, 0, ['HTTP API', 'ca
 
 const R = 18
 const RK = 34
-const STEP = 1.04 // seconds between edges
+const STEP = 0.5 // seconds between edges
 
 // Wide layout: one row, node names under the circles, edge labels above the lines
 const WIDE = (() => {
@@ -67,9 +67,9 @@ function edge(L, a, b) {
 }
 
 function Graph({ L }) {
-  const at = EDGES.map((_, i) => 1.1 + i * STEP)
+  const at = EDGES.map((_, i) => 0.6 + i * STEP)
   const appear = { Kairos: 0.2 }
-  EDGES.forEach(([, , b], i) => { if (appear[b] === undefined) appear[b] = at[i] + 0.57 })
+  EDGES.forEach(([, , b], i) => { if (appear[b] === undefined) appear[b] = at[i] + 0.28 })
   const order = ['Kairos', ...EDGES.map(([, , b]) => b)]
   return (
     <svg className={`flow-graph flow-${L.names === 'below' ? 'wide' : 'tall'}`} viewBox={`0 0 ${L.w} ${L.h}`} aria-hidden="true">

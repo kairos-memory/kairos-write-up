@@ -168,7 +168,7 @@ main.lay-bleed .hero { overflow: hidden; padding: 0 0 clamp(28px, calc(3 * var(-
 .bleed-name {
   flex: none; white-space: nowrap; margin: 0; font-weight: 800;
   font-size: calc(39 * var(--vw, 1vw)) !important; line-height: 0.82 !important; letter-spacing: -0.03em !important;
-  color: color-mix(in srgb, var(--ink-strong) 16%, transparent) !important;
+  color: var(--ink-strong) !important;
 }
 .look-min .bleed-name { font-family: var(--mono); text-transform: uppercase; font-weight: 500; font-size: calc(32 * var(--vw, 1vw)) !important; letter-spacing: 0 !important; line-height: 0.9 !important; }
 .bleed-sub { font-size: clamp(18px, calc(1.9 * var(--vw, 1vw)), 24px); line-height: 1.4; color: var(--ink-strong); margin: 0; max-width: 34ch; text-wrap: balance; }
@@ -210,8 +210,8 @@ main.lay-bleed .team { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .home-index-item:focus-visible { outline: none; }
 .home-index-name { font: 500 17px var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-strong); }
 .home-index-summary { font-size: 15.5px; line-height: 1.55; flex: 1; }
-.home-index-arrow { font: 500 22px/1 var(--mono); color: var(--now); transition: transform 0.2s; }
-.home-index-item:hover .home-index-arrow, .home-index-item:focus-visible .home-index-arrow { transform: translateX(6px); }
+.home-index-arrow { width: 32px; height: auto; display: block; transition: transform 0.25s ease; }
+.home-index-item:hover .home-index-arrow, .home-index-item:focus-visible .home-index-arrow { transform: translateX(8px); }
 @media (prefers-reduced-motion: reduce) { .home-index-item::before, .home-index-arrow { transition: none; } }
 @media (max-width: 760px) {
   .home-index { grid-template-columns: minmax(0, 1fr); }
@@ -222,7 +222,13 @@ main.lay-bleed .team { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .look-min .home-index-item, .look-min .home-index-item:hover, .look-min .home-index-item *,
 .look-min .pager-link, .look-min .pager-link:hover, .look-min .pager-link * { text-decoration: none; color: var(--ink-strong); }
 .look-min .home-index-item .home-index-summary { color: var(--ink); }
-.look-min .home-index-item .home-index-arrow { color: var(--now); }
 .look-min .pager-link .pager-k { color: var(--muted); }
 .look-min .pager-link:hover .pager-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .look-min .pager-link:hover .pager-k { color: var(--ink-strong); }
+
+/* the team's duck mascot sits on the foot of the banner's I, leaning on the stem as it leans on the k in the logo */
+/* the banner word is decoration: its tall box overlaps the buttons below, so it must not take clicks */
+.look-min .bleed-name { position: relative; pointer-events: none; }
+.bleed-duck { position: absolute; left: 1.312em; top: 0.57em; height: 0.17em; width: auto; }
+.duck-line { fill: #2b2412; }
+.duck-body { fill: #fddc71; }

@@ -140,48 +140,42 @@ export function Turns({ withContext = false }) {
   )
 }
 
-/* 1.2 and 1.3: the same chain repeated per turn. Without history every turn starts from nothing;
-   with history the app passes earlier messages along to the LLM. */
-export function TurnChain({ withHistory = false }) {
-  const turns = withHistory
-    ? [
-        { said: 'Our application only accepts credit cards.', reply: 'OK.', ok: true,
-          ctxAfter: ['Mark: Our application only accepts credit cards.', 'LLM: OK.'] },
-        { said: 'What payment methods do we support?', reply: 'Only credit cards.', ok: true, now: true, receives: true,
-          ctxAfter: ['Mark: Our application only accepts credit cards.', 'LLM: OK.', 'Mark: What payment methods do we support?', 'LLM: Only credit cards.'] },
-      ]
-    : [
-        { said: 'Our application only accepts credit cards.', reply: 'OK.', ok: true },
-        { said: 'What payment methods do we support?', reply: 'I don’t know.', ok: false },
-        { said: 'I just told you: only credit cards.', reply: 'Sorry, I don’t have that information.', ok: false },
-      ]
+/* Sections 1.2 / 1.3: a chat thread. Mark's messages sit on the right, the LLM's on the left, and a divider
+   marks where a new request begins. With history, the earlier turn rides along (dashed) inside the new request. */
+function Bubble({ who, text, side, history = false, good = false }) {
   return (
-    <figure className="mine-fig dg">
-      {turns.map((t, i) => (
-        <div key={i} className="dg-turnrow">
-          <p className="dg-k dg-turnk">Turn {i + 1}</p>
-          <p className="dg-say tail-right dg-tr-said"><span className="dg-say-who">Mark</span>{t.said}</p>
-          <div className="dg-tr-chain">
-            <Node label="Mark" small />
-            <div className="dg-tr-edge"><Edge both /></div>
-            <Node label="Claude" small />
-            <div className="dg-tr-edge">
-              <Edge both />
-              {t.receives && <span className="dg-pass" aria-hidden="true" />}
-            </div>
-            <Node label="LLM" small />
+    <div className={`ct-row ${side}`}>
+      <p className={`ct-bubble ${side}${history ? ' history' : ''}${good ? ' good' : ''}`}>
+        <span className="ct-who">{who}{history && ' · history'}</span>
+        {text}
+      </p>
+    </div>
+  )
+}
+
+export function ChatThread({ withHistory = false }) {
+  return (
+    <figure className="mine-fig dg ct">
+      <div className="ct-thread">
+        <Bubble who="Mark" side="right" text="Our application only accepts credit cards." />
+        <Bubble who="LLM" side="left" text="OK." />
+        <p className="ct-divider"><span>{withHistory ? 'New request · history sent along' : 'New request · no history'}</span></p>
+        {withHistory && (
+          <div className="ct-carried">
+            <Bubble who="Mark" side="right" history text="Our application only accepts credit cards." />
+            <Bubble who="LLM" side="left" history text="OK." />
           </div>
-          <p className={`dg-say tail-left dg-tr-reply${t.ok ? '' : ' bad'}${t.now ? ' now' : ''}`}>
-            <span className="dg-say-who">LLM</span>{t.reply}
-          </p>
-          {t.ctxAfter && (
-            <div className="dg-ctxwin">
-              <span className="dg-k">Context window after turn {i + 1}</span>
-              {t.ctxAfter.map((c, k) => <span key={k} className={`mono${k >= t.ctxAfter.length - 2 && i > 0 ? ' added' : ''}`}>{c}</span>)}
-            </div>
-          )}
-        </div>
-      ))}
+        )}
+        <Bubble who="Mark" side="right" text="What payment methods do we support?" />
+        {withHistory
+          ? <Bubble who="LLM" side="left" good text="Only credit cards." />
+          : <Bubble who="LLM" side="left" text="I don’t know." />}
+      </div>
+      <figcaption className="ct-caption">
+        {withHistory
+          ? 'With the history sent along with each request, the LLM can answer.'
+          : 'Each request starts from nothing: the LLM keeps no memory between requests.'}
+      </figcaption>
     </figure>
   )
 }

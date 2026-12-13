@@ -12,8 +12,12 @@
   --valid: #3d3d3d;
   --valid-soft: #f1f1f1;
   --retired: #b9b9b9;
-  --now: #e0115f;
-  --now-soft: #fde4ee;
+  /* accent: the duck mascot's yellow. On white the strokes and text use a deeper gold so they stay readable;
+     filled shapes (the main button) use the duck yellow itself with dark text */
+  --now: #b58500;
+  --now-soft: #fff4cc;
+  --duck: #fddc71;
+  --duck-ink: #2b2412;
   --focus: #000000;
 }
 .tone-min-dark {
@@ -27,8 +31,10 @@
   --valid: #cfcfcf;
   --valid-soft: #1d1d1d;
   --retired: #5c5c5c;
-  --now: #ff4f8f;
-  --now-soft: #3a1026;
+  --now: #fddc71;
+  --now-soft: #3a3115;
+  --duck: #fddc71;
+  --duck-ink: #2b2412;
   --focus: #ffffff;
 }
 .look-min { --mono: 'Geist Mono', ui-monospace, monospace; --sans: 'Geist', system-ui, sans-serif; background: #fff; }
@@ -159,9 +165,9 @@
 .look-min .hero-name { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; font-size: clamp(24px, calc(2.4 * var(--vw, 1vw)), 30px); color: var(--ink-strong); }
 .look-min .hero .lede { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.04em; font-size: 15px; line-height: 1.7; color: var(--ink-strong); }
 .look-min .btn { border-radius: 4px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.04em; font-size: 13px; font-weight: 500; text-decoration: none; }
-.look-min .btn.primary { background: var(--now); border-color: var(--now); color: var(--bg); }
+.look-min .btn.primary { background: var(--duck); border-color: var(--duck-ink); color: var(--duck-ink); }
 .look-min .btn:hover { filter: none; opacity: 0.85; color: inherit; }
-.look-min .btn.primary:hover { color: var(--bg); }
+.look-min .btn.primary:hover { color: var(--duck-ink); }
 .look-min .band-title, .look-min .flow h3, .look-min .graph-card h3, .look-min .access-item h3, .look-min .team h3, .look-min .sample-note {
   font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500;
 }
@@ -196,3 +202,6 @@
   .min-pill { font-size: 11px; padding: 4px 6px; left: 6px; right: 6px; justify-content: space-between; }
   .min-pill a { padding: 8px 4px; }
 }
+
+/* duck mascot in the nav pill */
+.min-pill .pill-duck { height: 18px; width: auto; vertical-align: -4px; margin-right: 2px; }

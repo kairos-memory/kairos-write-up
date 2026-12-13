@@ -2,6 +2,7 @@ import './home.css'
 import { useEffect, useState } from 'react'
 import { DOCS, TEAM, GITHUB } from './homeContent.js'
 import FlowGraph from './figures/FlowGraph.jsx'
+import Duck, { DuckFoot } from './Duck.jsx'
 
 // On wide screens the home page is laid out at a fixed design width and zoomed to fit the window,
 // so the text column and the graph keep the same proportions at every window size.
@@ -32,7 +33,7 @@ export default function Home({ tones }) {
       <section className={`region hero ${tones.hero}`}>
         <div className="wrap">
           <div className="bleed">
-            <div className="bleed-row"><h1 className="bleed-name">Kairos</h1></div>
+            <div className="bleed-row"><h1 className="bleed-name">Kairos<Duck className="bleed-duck" /></h1></div>
             <div className="banner-row bleed-line">
               <p className="bleed-sub">An open&#8209;source, self&#8209;hosted memory system for AI agents.</p>
               <div className="hero-ctas">
@@ -58,7 +59,7 @@ export default function Home({ tones }) {
               <a key={href} href={href} className="home-index-item">
                 <span className="home-index-name">{name}</span>
                 <span className="home-index-summary">{summary}</span>
-                <span className="home-index-arrow" aria-hidden="true">→</span>
+                <DuckFoot className="home-index-arrow" />
               </a>
             ))}
           </nav>
@@ -82,11 +83,6 @@ export default function Home({ tones }) {
         </div>
       </section>
 
-      <footer className={`region footer ${tones.hero} lay-bleed`}>
-        <div className="wrap">
-          <span>Kairos is open source and self-hosted.</span>
-        </div>
-      </footer>
     </main>
   )
 }
