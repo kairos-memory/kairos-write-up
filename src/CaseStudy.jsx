@@ -521,7 +521,7 @@ uv run kairos login`}</code></pre>
               </p>
               <p>
                 How data is presented to an LLM matters, it is not always enough to retrieve the relevant facts. Our
-                retrieval must present data in a way that makes it easy for the LLM to transform into a useful answer. So,
+                system must present data in a way that makes it easy for the LLM to transform that data into a useful answer. So,
                 rather than checking whether expected facts showed up in search results, we evaluated end-to-end answer
                 quality using blind judges across multiple domains: synthetic multi-graph healthcare and engineering-team
                 storylines, the full 10-conversation LoCoMo benchmark*, and a 50-question stratified sample of
