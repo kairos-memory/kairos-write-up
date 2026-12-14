@@ -173,7 +173,7 @@ export function ChatThread({ withHistory = false }) {
       </div>
       <figcaption className="ct-caption">
         {withHistory
-          ? 'With the history sent along with each request, the LLM can answer.'
+          ? 'Now that it can see the history, the LLM can answer the question.'
           : 'Each request starts from nothing: the LLM keeps no memory between requests.'}
       </figcaption>
     </figure>
@@ -220,7 +220,7 @@ export function SessionMemory({ mode = 'full' }) {
         <p className="dg-k dg-sm-s2">Session 2</p>
       </div>
       <div className="dg-sm-v">
-        <VArrow label={full ? 'Retrieve everything' : 'Retrieve only chunks similar to the user query'} />
+        <VArrow label={full ? 'Retrieve everything' : 'Only retrieve chunks semantically similar to the user query'} />
         <div className={`dg-ctxwin${full ? ' bloat' : ''}`}>
           <span className="dg-k">Context window</span>
           {full ? (

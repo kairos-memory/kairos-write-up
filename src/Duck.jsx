@@ -20,3 +20,19 @@ export function DuckFoot({ className }) {
     </svg>
   )
 }
+
+// The Kairos wordmark: heavy geometric type with a yellow square in place of each i's dot,
+// as in the team's logo. Renders any word ("Kairos", "GitHub").
+export function LogoWord({ text, className = '' }) {
+  return (
+    <span className={`logo-word ${className}`} aria-label={text}>
+      {[...text].map((ch, i) =>
+        ch === 'i' ? (
+          <span key={i} className="lw-i" aria-hidden="true">ı<span className="lw-dot" /></span>
+        ) : (
+          <span key={i} aria-hidden="true">{ch}</span>
+        ),
+      )}
+    </span>
+  )
+}

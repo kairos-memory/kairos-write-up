@@ -2,7 +2,7 @@ import './home.css'
 import { useEffect, useState } from 'react'
 import { DOCS, TEAM, GITHUB } from './homeContent.js'
 import FlowGraph from './figures/FlowGraph.jsx'
-import Duck, { DuckFoot } from './Duck.jsx'
+import Duck, { DuckFoot, LogoWord } from './Duck.jsx'
 
 // On wide screens the home page is laid out at a fixed design width and zoomed to fit the window,
 // so the text column and the graph keep the same proportions at every window size.
@@ -24,7 +24,7 @@ function useLockScale() {
   return scale
 }
 
-export default function Home({ tones }) {
+export default function Home({ tones, logo }) {
   const scale = useLockScale()
   const locked = scale > 0
   const lockStyle = locked ? { width: DESIGN_W, zoom: scale, '--vw': `${DESIGN_W / 100}px` } : undefined
@@ -38,7 +38,13 @@ export default function Home({ tones }) {
               <p className="bleed-sub">An open&#8209;source, self&#8209;hosted memory system for AI agents.</p>
               <div className="hero-ctas">
                 <a className="btn primary" href="#case-study">Read the case study</a>
-                <a className="btn" href={GITHUB}>View on GitHub</a>
+                {logo ? (
+                  <a className="btn btn-gh" href={GITHUB} aria-label="View on GitHub">
+                    <Duck className="btn-gh-duck" /> <LogoWord text="GitHub" />
+                  </a>
+                ) : (
+                  <a className="btn" href={GITHUB}>View on GitHub</a>
+                )}
               </div>
             </div>
           </div>

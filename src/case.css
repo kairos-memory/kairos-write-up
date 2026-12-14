@@ -50,10 +50,10 @@
 
 /* Page-spanning KAIROS banner: Minimal look only */
 .cs-banner { display: none; }
-.look-min .cs-head { overflow: hidden; padding-top: 0; }
-.look-min .cs-banner { display: flex; margin-bottom: -12px; }
+.look-min .cs-head { overflow: hidden; padding-top: 0 !important; }
+.look-min .cs-banner { display: flex; margin-bottom: 0; }
 .look-min .cs-head { padding-bottom: 16px !important; }
-.look-min .cs-banner .bleed-name { font-size: 30vw !important; margin-top: -0.42em !important; }
+/* same size and crop as the home page banner (sizes come from home.css) */
 .look-min .cs-banner .bleed-name { display: block; }
 .look-min .cs-head h1 { font-size: 13px; color: var(--ink-strong); margin-bottom: 0; }
 .prose ol { padding-left: 1.4em; margin: 0 0 1.2em; max-width: 66ch; }

@@ -1,3 +1,4 @@
+import Duck from './Duck.jsx'
 import { Children } from 'react'
 import Architecture from './figures/Architecture.jsx'
 import VectorFailures from './figures/VectorFailures.jsx'
@@ -56,7 +57,7 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
     <main>
       <section className={`region cs-head ${tones.hero}`}>
         <div className="wrap">
-          <div className="bleed-row cs-banner" aria-hidden="true"><span className="bleed-name">Kairos</span></div>
+          <div className="bleed-row cs-banner" aria-hidden="true"><span className="bleed-name">Kairos<Duck className="bleed-duck" /></span></div>
           <h1>Kairos case study</h1>
           <nav className="cs-jump" aria-label="Sections">
             {TOC.map((t) => (

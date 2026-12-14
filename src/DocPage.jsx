@@ -1,3 +1,4 @@
+import Duck from './Duck.jsx'
 import { useEffect, useState } from 'react'
 import './case.css'
 import './docs/docs.css'
@@ -63,7 +64,7 @@ export default function DocPage({ tones, doc }) {
     <main>
       <section className={`region cs-head ${tones.hero}`}>
         <div className="wrap">
-          <div className="bleed-row cs-banner" aria-hidden="true"><span className="bleed-name">Kairos</span></div>
+          <div className="bleed-row cs-banner" aria-hidden="true"><span className="bleed-name">Kairos<Duck className="bleed-duck" /></span></div>
           <h1>{doc.title}</h1>
         </div>
       </section>
