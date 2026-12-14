@@ -4,7 +4,7 @@ import Architecture from './figures/Architecture.jsx'
 import VectorFailures from './figures/VectorFailures.jsx'
 import { TeamScenario, AppLoop, ChatThread, SessionMemory, GraphFixes, TemporalMeta, CompareTable, KG, GraphKinds, VocabGraph, ConfigFig } from './figures/Diagrams.jsx'
 import MissedInvalidation from './figures/MissedInvalidation.jsx'
-import { BenchLocomoScatter, BenchLmeScatter } from './figures/BenchFigs.jsx'
+import { BenchLocomoScatter, BenchLmeScatter, BenchLatency, BenchCost } from './figures/BenchFigs.jsx'
 import './case.css'
 
 // Marks text Claude wrote or changed (shown with the "Claude's text" toggle).
@@ -543,6 +543,8 @@ uv run kairos login`}</code></pre>
                 protection cut chat ingestion costs by 51.8% of Graphiti’s out of the box baseline and eliminated false
                 invalidation of one-off historical events.
               </p>
+              <BenchLatency />
+              <BenchCost />
               <p>
                 Addressing these bottlenecks allowed Kairos to reach 90.8% accuracy on LoCoMo at ~2,185 tokens. And 90.0%
                 (45/50, with 98.9% session recall) on LongMemEval-S using 2,614 tokens, which is 97.7% smaller than

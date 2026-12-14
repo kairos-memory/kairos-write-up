@@ -1,9 +1,9 @@
 import './bench.css'
 
-// Section 8 benchmarking chart options. All numbers from kairos-benchmarking-compilation.md (Dec 10, 2026).
+// Section 6 benchmarking charts. Numbers from kairos-benchmarking-compilation.md (Dec 10, 2026); Supermemory from supermemory.ai/research (Nov 2026).
 
 /* ---------- shared pieces ---------- */
-function HBars({ title, rows, min = 0, max, fmt }) {
+function HBars({ title, rows, min = 0, max, fmt, note }) {
   const pos = (v) => ((v - min) / (max - min)) * 100
   return (
     <figure className="mine-fig dg bx">
@@ -19,11 +19,14 @@ function HBars({ title, rows, min = 0, max, fmt }) {
           </div>
         ))}
       </div>
+      {note && <p className="bx-note-sm">{note}</p>}
     </figure>
   )
 }
 
-// Scatter with a log x-axis (context tokens) and linear y (accuracy %)
+// Scatter of accuracy (y) against context tokens (x). Each point gets a two-line label: the system, then its
+// accuracy and token count. `pos` places the label right (default), left or above the point.
+const tok = (v) => `${(v / 1000).toFixed(1)}k tok`
 function Scatter({ title, pts, xTicks, xMin, xMax, yMin, yMax, yTicks, xLabel, linear = false, note }) {
   const W = 640, H = 340, L = 48, R = 24, T = 16, B = 44
   const x = linear
@@ -44,14 +47,27 @@ function Scatter({ title, pts, xTicks, xMin, xMax, yMin, yMax, yTicks, xLabel, l
           <text key={t} className="bx-tick" x={x(t)} y={H - B + 18} textAnchor="middle">{t >= 1000 ? `${t / 1000}k` : t}</text>
         ))}
         <text className="bx-axis" x={(L + W - R) / 2} y={H - 6} textAnchor="middle">{xLabel}</text>
-        {pts.map((p) => (
-          <g key={p.label} className={p.ours ? 'ours' : ''}>
-            <circle className="bx-dot" cx={x(p.x)} cy={y(p.y)} r={p.ours ? 7 : 5.5} />
-            <text className="bx-pl" x={x(p.x) + (p.above ? 0 : p.left ? -12 : 12)} y={y(p.y) + (p.above ? -14 : 4)} textAnchor={p.above ? 'middle' : p.left ? 'end' : 'start'}>
-              {p.label.split(', ')[0]}{p.label.includes(', ') && <tspan className="bx-model">, {p.label.split(', ')[1]}</tspan>}
-            </text>
-          </g>
-        ))}
+        {/* up and to the left = more accurate with less context */}
+        <text className="bx-better" x={L + 10} y={T + 16}>↖ Better</text>
+        {pts.map((p) => {
+          const pos = p.pos || 'right'
+          const cx = x(p.x), cy = y(p.y)
+          const lx = pos === 'right' ? cx + 12 : pos === 'left' ? cx - 12 : cx
+          const ly = pos === 'above' ? cy - 30 : cy - 3
+          const anchor = pos === 'right' ? 'start' : pos === 'left' ? 'end' : 'middle'
+          const [name, model] = p.label.split(', ')
+          return (
+            <g key={p.label} className={p.ours ? 'ours' : ''}>
+              <circle className="bx-dot" cx={cx} cy={cy} r={p.ours ? 7 : 5.5} />
+              <text className="bx-pl" x={lx} y={ly} textAnchor={anchor}>
+                {name}{model && <tspan className="bx-model">, {model}</tspan>}
+              </text>
+              <text className="bx-pv" x={lx} y={ly + 15} textAnchor={anchor}>
+                {p.y.toFixed(1)}% · {p.tok || tok(p.x)}
+              </text>
+            </g>
+          )
+        })}
       </svg>
       {note && <p className="dg-k bx-note">{note}</p>}
     </figure>
@@ -115,10 +131,10 @@ export function BenchLocomoScatter() {
       note="Full context: 26,031 tokens, 72.9%"
       pts={[
         { label: 'Kairos', x: 2185, y: 90.8, ours: true },
-        { label: 'Zep (2026)', x: 5760, y: 94.7, left: true },
-        { label: 'Zep / Graphiti facts', x: 1600, y: 75.1 },
-        { label: 'Mem0 graph', x: 3600, y: 68.4 },
-        { label: 'Mem0 vector', x: 1800, y: 66.9 },
+        { label: 'Zep (2026)', x: 5760, y: 94.7, pos: 'left' },
+        { label: 'Zep / Graphiti facts', x: 1600, y: 75.1, tok: '~1.6k tok' },
+        { label: 'Mem0 graph', x: 3600, y: 68.4, tok: '~3.6k tok' },
+        { label: 'Mem0 vector', x: 1800, y: 66.9, tok: '~1.8k tok' },
       ]}
     />
   )
@@ -137,8 +153,8 @@ export function BenchLmeScatter() {
       pts={[
         { label: 'Kairos', x: 2614, y: 90.0, ours: true },
         { label: 'Zep (2026)', x: 4408, y: 90.2 },
-        { label: 'Supermemory, Claude Sonnet 5.5', x: 5012, y: 94.0, above: true },
-        { label: 'Zep (2025 paper)', x: 2000, y: 71.2 },
+        { label: 'Supermemory, Claude Sonnet 5.5', x: 5012, y: 94.0, pos: 'left' },
+        { label: 'Zep (2025 paper)', x: 2000, y: 71.2, tok: '~1.6–2.5k tok' },
       ]}
     />
   )
@@ -151,10 +167,11 @@ export function BenchLatency() {
       title="Search latency, p95 (lower is better)"
       max={1440}
       fmt={(v) => `${v.toLocaleString()} ms`}
+      note="Kairos before used OpenAI embeddings; it now runs a local embedding model. Kairos measured on LoCoMo conv-26; Zep and Mem0 are their published numbers."
       rows={[
         { label: 'Kairos', v: 92, ours: true },
-        { label: 'Zep', v: 155 },
-        { label: 'Kairos, OpenAI embeddings', v: 656 },
+        { label: 'Zep Smart Context', v: 155 },
+        { label: 'Kairos (before)', v: 656, dim: true },
         { label: 'Mem0 vector', v: 1440 },
       ]}
     />
@@ -234,10 +251,11 @@ export function BenchCost() {
       title="Chat ingestion cost per 1,000 sessions (lower is better)"
       max={5.5}
       fmt={(v) => `$${v.toFixed(2)}`}
+      note="Kairos is 51.8% cheaper than Graphiti out of the box. LoCoMo chat sessions, with cache writes billed at the real 1.25× rate. Mem0 is its published number."
       rows={[
         { label: 'Kairos', v: 2.65, ours: true },
         { label: 'Mem0', v: 3.55 },
-        { label: 'Graphiti, uncached', v: 5.5 },
+        { label: 'Graphiti out of the box (uncached)', v: 5.5 },
       ]}
     />
   )

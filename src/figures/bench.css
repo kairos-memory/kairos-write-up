@@ -1,4 +1,4 @@
-/* Benchmarking charts: ink + grey, magenta only for Kairos */
+/* Benchmarking charts: ink + grey, the accent colour only for Kairos */
 .bx .dg-k { margin-bottom: 14px; }
 .bx-bars { display: grid; gap: 10px; }
 .bx-row { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) auto; align-items: center; gap: 14px; }
@@ -55,3 +55,10 @@
 .bx-track.signed::before { content: ''; position: absolute; left: var(--zero); top: -4px; bottom: -4px; border-left: 1.5px solid var(--ink-strong); z-index: 1; }
 .bx-model { text-transform: none; }
 .bx-note { margin: 6px 0 0 !important; color: var(--ink-strong); }
+/* scatter: accuracy and tokens under each label, and the "Better" cue in the top-left corner */
+.bx-pv { font: 500 11px var(--dgf); fill: var(--muted); font-variant-numeric: tabular-nums; }
+.ours .bx-pv { fill: var(--ink-strong); font-weight: 700; }
+.bx-better { font: 500 11px var(--dgf); letter-spacing: 0.04em; text-transform: uppercase; fill: var(--muted); }
+/* bar charts: a short source note under the bars */
+.bx-note-sm { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.bx-row.dim .bx-lab, .bx-row.dim .bx-val { color: var(--muted); }
