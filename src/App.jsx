@@ -35,6 +35,8 @@ function loadTheme() {
   return 'light'
 }
 
+const PAGE_TITLES = { 'case-study': 'Case study', 'quick-start': 'Quick start', api: 'API' }
+
 export default function App() {
   const [route, setRoute] = useState(routeFromHash)
   const page = route.page
@@ -48,6 +50,11 @@ export default function App() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
+
+  // browser tab title per page
+  useEffect(() => {
+    document.title = PAGE_TITLES[page] ? `Kairos — ${PAGE_TITLES[page]}` : 'Kairos'
+  }, [page])
 
   useEffect(() => {
     try { localStorage.setItem('kairos-theme', theme) } catch {}

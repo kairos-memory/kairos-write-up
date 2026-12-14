@@ -40,9 +40,9 @@
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* home page: the text column widens to match the graph, and the tagline fits on one line */
-main.lay-bleed .wrap { max-width: 1440px; }
-main.locked .bleed-sub { max-width: none; white-space: nowrap; }
+/* home page: a wider text column for the graph, and the tagline on one line where it fits */
+main.lay-bleed .wrap { max-width: 1440px; padding-left: clamp(20px, 5vw, 80px); padding-right: clamp(20px, 5vw, 80px); }
+@media (min-width: 1400px) { main.lay-bleed .bleed-sub { max-width: none; white-space: nowrap; } }
 
 /* flow graph build timing */
 .flow-graph .story-edge :is(line, path) { animation-duration: 0.4s; }

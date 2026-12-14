@@ -23,13 +23,13 @@ const STEP = 0.5 // seconds between edges
 // Wide layout: one row, node names under the circles, edge labels above the lines
 const WIDE = (() => {
   const pos = {}
-  // spans the home page's text column (x 160 to 1440 on the 1600px page): Open source's name starts at
+  // laid out for a 1280px text column (x 160 to 1440; the viewBox crops to it): Open source's name starts at
   // the column's left edge and AI agents' name ends at its right edge
   MAIN.forEach((id, i) => { pos[id] = [206 + i * 149.4, 80] })
   pos['Open source'] = [206, 205]
   pos['Self-hosted'] = [340, 205]
   pos['Python SDK'] = [pos['HTTP API'][0], 205]
-  return { pos, w: 1600, h: 270, rk: RK, names: 'below' }
+  return { pos, x0: 160, w: 1280, h: 270, rk: RK, names: 'below' }
 })()
 
 // Narrow layout: one column down the left, names to the right of the circles
@@ -41,7 +41,7 @@ const TALL = (() => {
   pos['Open source'] = [190, 36]
   pos['Self-hosted'] = [190, 104]
   pos['Python SDK'] = [200, pos['HTTP API'][1] + 72]
-  return { pos, w: 360, h: pos['AI agents'][1] + 30, rk: 30, names: 'right' }
+  return { pos, x0: 0, w: 360, h: pos['AI agents'][1] + 30, rk: 30, names: 'right' }
 })()
 
 function edge(L, a, b) {
@@ -72,7 +72,7 @@ function Graph({ L }) {
   EDGES.forEach(([, , b], i) => { if (appear[b] === undefined) appear[b] = at[i] + 0.28 })
   const order = ['Kairos', ...EDGES.map(([, , b]) => b)]
   return (
-    <svg className={`flow-graph flow-${L.names === 'below' ? 'wide' : 'tall'}`} viewBox={`0 0 ${L.w} ${L.h}`} aria-hidden="true">
+    <svg className={`flow-graph flow-${L.names === 'below' ? 'wide' : 'tall'}`} viewBox={`${L.x0} 0 ${L.w} ${L.h}`} aria-hidden="true">
       <defs>
         <marker id={`fg-arrow-${L.names}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9.5" markerHeight="9.5" orient="auto">
           <path d="M0 1 L9 5 L0 9 Z" className="story-mk" />

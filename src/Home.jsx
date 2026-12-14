@@ -13,32 +13,23 @@ function GitHubMark() {
   )
 }
 
-// On wide screens the home page is laid out at a fixed design width and zoomed to fit the window,
-// so the text column and the graph keep the same proportions at every window size.
-// Below LOCK_MIN the page uses its normal responsive layout and the graph runs top to bottom.
-const DESIGN_W = 1600
-const LOCK_MIN = 1024
-
-function useLockScale() {
-  const get = () => {
-    const w = document.documentElement.clientWidth
-    return w >= LOCK_MIN ? w / DESIGN_W : 0
-  }
-  const [scale, setScale] = useState(get)
+// The flow graph runs left to right on wide windows and top to bottom on narrow ones.
+const WIDE_QUERY = '(min-width: 1100px)'
+function useWide() {
+  const [wide, setWide] = useState(() => matchMedia(WIDE_QUERY).matches)
   useEffect(() => {
-    const on = () => setScale(get())
-    window.addEventListener('resize', on)
-    return () => window.removeEventListener('resize', on)
+    const mq = matchMedia(WIDE_QUERY)
+    const on = () => setWide(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
   }, [])
-  return scale
+  return wide
 }
 
 export default function Home({ tones }) {
-  const scale = useLockScale()
-  const locked = scale > 0
-  const lockStyle = locked ? { width: DESIGN_W, zoom: scale, '--vw': `${DESIGN_W / 100}px` } : undefined
+  const wide = useWide()
   return (
-    <main className={`lay-bleed ${tones.read}${locked ? ' locked' : ''}`} style={lockStyle}>
+    <main className={`lay-bleed ${tones.read}`}>
       <section className={`region hero ${tones.hero}`}>
         <div className="wrap">
           <div className="bleed">
@@ -60,7 +51,7 @@ export default function Home({ tones }) {
         <div className="wrap">
           <h2 className="band-title">How Kairos works</h2>
         </div>
-        {locked ? <FlowGraph wide /> : <div className="wrap"><FlowGraph /></div>}
+        <div className="wrap"><FlowGraph wide={wide} /></div>
       </section>
 
       <section className={`region band ${tones.read}`} aria-label="Read more">
