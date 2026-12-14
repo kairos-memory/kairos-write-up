@@ -1,0 +1,27 @@
+/* The team's logo in the site: the Kairos wordmark in the nav bar, and GitHub's own styling for the GitHub button. */
+
+/* the wordmark: Montserrat ExtraBold, tight, with a yellow square for each i's dot */
+.logo-word { font-family: 'Montserrat', var(--sans); font-weight: 800; letter-spacing: -0.035em; text-transform: none !important; white-space: nowrap; }
+.lw-i { position: relative; display: inline-block; }
+.lw-dot { position: absolute; left: 50%; top: 0.02em; width: 0.2em; height: 0.2em; transform: translateX(-50%); background: #f5c518; }
+
+/* nav bar: duck + wordmark */
+.look-min .min-pill .min-here { display: inline-flex; align-items: center; gap: 6px; }
+.look-min .min-pill .min-here .logo-word { font-size: 19px; line-height: 1; color: var(--ink-strong); }
+.look-min .min-pill .pill-duck { height: 22px; vertical-align: 0; margin: 0; }
+
+/* GitHub button in GitHub's own style: the mark and "GitHub" in their colours and system font */
+.look-min .btn.btn-gh {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 600 15px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  text-transform: none; letter-spacing: 0;
+  background: #1f2328; border-color: #1f2328; color: #ffffff;
+}
+.look-min .btn.btn-gh:hover { background: #32383f; border-color: #32383f; color: #ffffff; }
+.look-min-dark .btn.btn-gh { background: #f0f6fc; border-color: #f0f6fc; color: #1f2328; }
+.look-min-dark .btn.btn-gh:hover { background: #d1d9e0; border-color: #d1d9e0; color: #1f2328; }
+.gh-mark { width: 20px; height: 20px; flex: none; }
+
+/* team: names larger than the role and location under them */
+.look-min main.lay-bleed .team h3 { font-size: 17px; }
+.look-min main.lay-bleed .team p { font-size: 14px; color: var(--muted); }
