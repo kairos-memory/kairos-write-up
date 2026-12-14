@@ -15,8 +15,8 @@
 /* the big banner stays in capitals */
 .look-logo.look-min .bleed-name, .look-logo.look-min .banner-name { text-transform: uppercase !important; }
 
-/* case study: chapter headings, subheadings, the contents menu and the page title stay in capitals */
-.look-logo.look-min.page-case-study :is(.prose h2, .prose h3, .prose h4, .toc, .toc *, .cs-jump, .cs-jump *, .cs-head h1) { text-transform: uppercase !important; }
+/* case study, quick start and API: headings, subheadings, the contents menu and the page title stay in capitals */
+.look-logo.look-min:is(.page-case-study, .page-quick-start, .page-api) :is(.prose h2, .prose h3, .prose h4, .toc, .toc *, .cs-jump, .cs-jump *, .cs-head h1) { text-transform: uppercase !important; }
 
 /* nav bar: duck + wordmark */
 .look-logo .min-pill .min-here { display: inline-flex; align-items: center; gap: 6px; }

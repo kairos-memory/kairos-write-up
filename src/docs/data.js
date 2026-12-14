@@ -1,8 +1,8 @@
-// Quick start and API reference. Content copied from Dan's site (kairos-memory.github.io/kairos-site), Dec 12 2026.
+// Quick start and API reference. Based on Dan's pages (kairos-memory.github.io/kairos-site), with the prose rewritten Dec 14 2026.
 // Blocks: h2, h3, p (inline html: code/strong/em/a only), ul, ol, pre, table, endpoint.
 export const QUICK_START = {
  "title": "Quick start",
- "lede": "Install Kairos on your own host, connect an application or an agent, and save a first memory.",
+ "lede": "Get Kairos running on your own machine, hook up an app or an agent, and save your first memory.",
  "blocks": [
   {
    "t": "h2",
@@ -10,7 +10,7 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "Kairos runs on your own machine or server with Docker Compose. You need Docker with Compose, <a href=\"https://docs.astral.sh/uv/\"><code>uv</code></a> for the host CLI, and an OpenAI API key. Embeddings run in a local container, so no other model provider is needed."
+   "html": "Kairos runs on your own machine or server with Docker Compose. Before you start, you’ll need Docker with Compose, <a href=\"https://docs.astral.sh/uv/\"><code>uv</code></a> for the host CLI, and an OpenAI API key. Embeddings run in a local container, so you don’t need any other model provider."
   },
   {
    "t": "pre",
@@ -18,7 +18,7 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "In <code>.env</code>, replace the three placeholders with your own values:"
+   "html": "Open <code>.env</code> and fill in the three placeholders with your own values."
   },
   {
    "t": "pre",
@@ -26,7 +26,7 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "Database passwords may contain only letters, digits, and <code>- . _ ~</code>, and the Neo4j password must be at least eight characters."
+   "html": "Stick to letters, digits and <code>- . _ ~</code> in the database passwords, and make the Neo4j password at least eight characters long."
   },
   {
    "t": "h3",
@@ -38,7 +38,7 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "The <code>mcp</code> profile starts the MCP server alongside the API. Every port listens on this machine only:"
+   "html": "The <code>mcp</code> profile starts the MCP server alongside the API. All of the ports listen on this machine only."
   },
   {
    "t": "table",
@@ -77,7 +77,7 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "Check that the API is up:"
+   "html": "Then check that the API is up."
   },
   {
    "t": "pre",
@@ -93,15 +93,15 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "To run Kairos on a domain instead, point the hostname at the server, set <code>KAIROS_DOMAIN</code>, <code>KAIROS_DASHBOARD_USER</code>, and <code>KAIROS_DASHBOARD_PASSWORD_HASH</code> in <code>.env</code> (generate the hash with <code>docker run --rm -it caddy:2 caddy hash-password</code> and keep it in single quotes), and start with <code>--profile https</code>. Caddy gets a certificate and serves the dashboard behind a password, MCP at <code>/mcp</code>, and the data API for requests that carry an API key. The <a href=\"https://github.com/kairos-memory/kairos#deployment\">deployment guide</a> has the details."
+   "html": "If you’d rather run Kairos on a domain, point the hostname at your server and set <code>KAIROS_DOMAIN</code>, <code>KAIROS_DASHBOARD_USER</code> and <code>KAIROS_DASHBOARD_PASSWORD_HASH</code> in <code>.env</code>. You can generate the hash with <code>docker run --rm -it caddy:2 caddy hash-password</code>, and it needs to stay in single quotes. Then start Kairos with <code>--profile https</code>. Caddy fetches a certificate, puts the dashboard behind a password, serves MCP at <code>/mcp</code>, and passes through data API requests that carry an API key. There’s more in the <a href=\"https://github.com/kairos-memory/kairos#deployment\">deployment guide</a>."
   },
   {
    "t": "h2",
-   "text": "Get an API Key"
+   "text": "Get an API key"
   },
   {
    "t": "p",
-   "html": "An operator manages applications and their API keys from the dashboard, signed in with an admin token. Create the first admin token and a sign-in link from the <code>kairos</code> folder on the host:"
+   "html": "Applications and their API keys are managed from the dashboard, which you sign in to with an admin token. To create the first admin token and a sign-in link, run these from the <code>kairos</code> folder on the host."
   },
   {
    "t": "pre",
@@ -109,18 +109,18 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "<code>bootstrap</code> writes the token straight to Postgres and saves it in <code>.env</code> as <code>KAIROS_ADMIN_TOKEN</code> without printing it. <code>login</code> prints a single-use link such as <code>http://localhost:8000/dashboard/#login=…</code>. Open it within five minutes to start a 12-hour dashboard session."
+   "html": "<code>bootstrap</code> writes the token straight to Postgres and saves it to <code>.env</code> as <code>KAIROS_ADMIN_TOKEN</code>. It never prints it. <code>login</code> prints a one-time link like <code>http://localhost:8000/dashboard/#login=…</code>. Open it within five minutes and you’ll get a 12-hour dashboard session."
   },
   {
    "t": "p",
-   "html": "In the dashboard:"
+   "html": "Then, in the dashboard:"
   },
   {
    "t": "ol",
    "items": [
-    "On the <strong>Dashboard</strong> tab, choose <strong>Create application</strong>, give it a name, and create it.",
-    "Select the application and choose <strong>Create API key</strong>.",
-    "Copy the key now: Kairos shows it only once. Save it in your <code>.env</code>:"
+    "Go to the <strong>Dashboard</strong> tab, click <strong>Create application</strong> and give it a name.",
+    "Select the new application and click <strong>Create API key</strong>.",
+    "Copy the key right away, because Kairos only shows it once. Save it in your <code>.env</code>:"
    ]
   },
   {
@@ -129,15 +129,15 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "API keys start with <code>kairos_</code>. A key can read and write every graph its application owns, so keep it on your backend and enforce your own end users' permissions there."
+   "html": "API keys start with <code>kairos_</code>. A key can read and write every graph its application owns, so keep it on your backend and check your own users’ permissions there."
   },
   {
    "t": "h2",
-   "text": "SDK Setup"
+   "text": "SDK setup"
   },
   {
    "t": "p",
-   "html": "The Python SDK is an async client for the Kairos API. It needs Python 3.13 or later and is not on PyPI yet, so install it from GitHub:"
+   "html": "The Python SDK is an async client for the Kairos API. It needs Python 3.13 or later. It isn’t on PyPI yet, so install it from GitHub."
   },
   {
    "t": "pre",
@@ -145,7 +145,7 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "Create a graph for a user, save a memory to it, and search it:"
+   "html": "Here’s a short script that creates a graph for a user, saves a memory to it and then searches it."
   },
   {
    "t": "pre",
@@ -153,7 +153,7 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "The SDK does not read <code>.env</code> itself, so load it when you run the script:"
+   "html": "The SDK doesn’t read <code>.env</code> on its own, so load it when you run the script."
   },
   {
    "t": "pre",
@@ -162,34 +162,34 @@ export const QUICK_START = {
   {
    "t": "ul",
    "items": [
-    "<code>users.create</code> returns the same graph each time it is called with the same <code>user_id</code>.",
-    "<code>episodes.create</code> waits while Kairos extracts the memory's entities and facts, then returns its ID and status.",
-    "<code>client.get_context(query, graph_ids=[...])</code> returns a ready-to-paste block of dated facts for your model's prompt.",
-    "The client talks to <code>http://localhost:8000</code> unless you pass <code>base_url</code> or set <code>KAIROS_BASE_URL</code>. It does not retry failed calls."
+    "Calling <code>users.create</code> again with the same <code>user_id</code> gives you the same graph back.",
+    "<code>episodes.create</code> waits while Kairos pulls the entities and facts out of the memory, then returns the memory’s ID and status.",
+    "<code>client.get_context(query, graph_ids=[...])</code> gives you a block of dated facts you can drop straight into your model’s prompt.",
+    "By default the client talks to <code>http://localhost:8000</code>. Pass <code>base_url</code> or set <code>KAIROS_BASE_URL</code> to point it somewhere else. It doesn’t retry failed calls."
    ]
   },
   {
    "t": "h2",
-   "text": "MCP Setup"
+   "text": "MCP setup"
   },
   {
    "t": "p",
-   "html": "The Kairos MCP server gives AI agents a shared memory. It runs next to the API over the Streamable HTTP transport, and each developer's client sends that developer's own API key."
+   "html": "The Kairos MCP server gives AI agents a memory they can share. It runs next to the API using the Streamable HTTP transport, and each developer’s client sends that developer’s own API key."
   },
   {
    "t": "p",
-   "html": "MCP keys come from a developer invite, which ties the key to one developer and the graphs they may use:"
+   "html": "MCP keys come from a developer invite, which ties each key to one developer and to the graphs they’re allowed to use."
   },
   {
    "t": "ol",
    "items": [
-    "The operator opens <strong>Developers</strong> in the dashboard, chooses <strong>Invite developer</strong>, picks any shared graphs to grant, and sends the link. It expires after 24 hours.",
-    "The developer opens the link and chooses <strong>Claim invite</strong>. Kairos creates their work graph and shows their API key once, with the MCP endpoint: <code>http://localhost:8001/mcp</code> on a local install."
+    "The operator opens <strong>Developers</strong> in the dashboard, clicks <strong>Invite developer</strong>, picks any shared graphs the developer should get, and sends them the link. The link expires after 24 hours.",
+    "The developer opens the link and clicks <strong>Claim invite</strong>. Kairos creates their work graph and shows their API key once, along with the MCP endpoint (<code>http://localhost:8001/mcp</code> on a local install)."
    ]
   },
   {
    "t": "p",
-   "html": "Add the server to Claude Code with that key:"
+   "html": "Then add the server to Claude Code with that key."
   },
   {
    "t": "pre",
@@ -197,11 +197,11 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "Any other MCP client works the same way: the Streamable HTTP (or \"HTTP\") transport, the endpoint, and the <code>Authorization</code> header. Keep the key private: anyone holding it acts as you."
+   "html": "Other MCP clients work the same way. Use the Streamable HTTP transport (some clients just call it “HTTP”), the endpoint, and an <code>Authorization</code> header. Keep the key to yourself, since anyone who has it can act as you."
   },
   {
    "t": "p",
-   "html": "Your agent then has three tools:"
+   "html": "Once it’s connected, your agent gets three tools."
   },
   {
    "t": "table",
@@ -226,7 +226,7 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "Grants only limit MCP. An application API key from the dashboard's <strong>Create API key</strong> is refused by the MCP server until an operator binds it to a developer under <strong>Manage access</strong>, and over the HTTP API any key reaches every graph its application owns."
+   "html": "Grants only apply to MCP. If you create an application API key with <strong>Create API key</strong> in the dashboard, the MCP server won’t accept it until an operator ties it to a developer under <strong>Manage access</strong>. Over the HTTP API, any key can reach every graph its application owns."
   },
   {
    "t": "h3",
@@ -234,7 +234,7 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "The <code>kairos-memory</code> plugin adds two skills to Claude Code: <code>kairos-memory</code> tells your agent when to search and save memory, and <code>setup-kairos</code> sets up a project to use it."
+   "html": "The <code>kairos-memory</code> plugin adds two skills to Claude Code. <code>kairos-memory</code> tells your agent when to search memory and when to save to it, and <code>setup-kairos</code> sets up a project to use it."
   },
   {
    "t": "pre",
@@ -242,11 +242,11 @@ export const QUICK_START = {
   },
   {
    "t": "h2",
-   "text": "Your First Memory"
+   "text": "Your first memory"
   },
   {
    "t": "p",
-   "html": "With the MCP server connected, saving a memory is one sentence to your agent. In Claude Code, tell it something worth keeping:"
+   "html": "Once the MCP server is connected, saving a memory takes one sentence. In Claude Code, tell your agent something worth remembering."
   },
   {
    "t": "pre",
@@ -254,11 +254,11 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "<code>add_memory</code> returns at once with <code>status: \"scheduled\"</code> while Kairos extracts the memory's entities and facts in the background. If a save fails, the next tool result lists it under <code>failed_memories</code>."
+   "html": "<code>add_memory</code> comes back right away with <code>status: \"scheduled\"</code>, and Kairos extracts the entities and facts in the background. If a save fails, you’ll see it under <code>failed_memories</code> in the next tool result."
   },
   {
    "t": "p",
-   "html": "Later, tell it the news:"
+   "html": "Later on, tell it what changed."
   },
   {
    "t": "pre",
@@ -266,7 +266,7 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "Then ask:"
+   "html": "Then ask about it."
   },
   {
    "t": "pre",
@@ -274,18 +274,18 @@ export const QUICK_START = {
   },
   {
    "t": "p",
-   "html": "The Vancouver fact is not deleted: Kairos marks when it stopped being true with <code>invalid_at</code>, so your agent can answer both \"where does Alice work?\" and \"where did she work before?\". The exact sentences and dates above are an illustration; Kairos words each fact itself and dates it from when you saved it."
+   "html": "Kairos doesn’t delete the Vancouver fact. It records when that fact stopped being true in <code>invalid_at</code>, so your agent can answer both “where does Alice work?” and “where did she work before?”. The exact wording and dates above are only an example. Kairos phrases each fact itself and dates it from when you saved it."
   },
   {
    "t": "p",
-   "html": "To do the same from your own code, use the SDK from the previous step or the <a href=\"#api\">HTTP API</a>."
+   "html": "To do the same thing from your own code, use the SDK from the previous step or the <a href=\"#api\">HTTP API</a>."
   }
  ]
 }
 
 export const API = {
  "title": "API",
- "lede": "An HTTP API for graphs, memories and search. The Python SDK and the MCP server are built on it.",
+ "lede": "The HTTP API behind Kairos. It covers graphs, memories and search, and both the Python SDK and the MCP server are built on it.",
  "blocks": [
   {
    "t": "h2",
@@ -293,15 +293,15 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "The Kairos API speaks JSON over HTTP. On a local install every route is under <code>http://localhost:8000</code>, and the examples on this page use that address with your key in <code>$KAIROS_API_KEY</code>."
+   "html": "The Kairos API sends and receives JSON over HTTP. On a local install every route lives under <code>http://localhost:8000</code>. The examples on this page use that address and expect your key in <code>$KAIROS_API_KEY</code>."
   },
   {
    "t": "p",
-   "html": "On an HTTPS deployment, the graph, user, memory, and search routes below also answer at <code>https://&lt;KAIROS_DOMAIN></code> for requests that send an API key. <code>/health</code>, the interactive docs, and the management routes stay reachable only on the host."
+   "html": "If you’ve deployed over HTTPS, the graph, user, memory and search routes below also respond at <code>https://&lt;KAIROS_DOMAIN></code> for requests that include an API key. <code>/health</code>, the interactive docs and the management routes are still only reachable from the host."
   },
   {
    "t": "p",
-   "html": "The running example follows one end user, Alice: she joins Acme in Vancouver, later moves to the Berlin office, and search shows both facts with the dates each was true."
+   "html": "The examples follow one end user, Alice. She joins Acme in Vancouver and later moves to the Berlin office, and search returns both facts along with when each one was true."
   },
   {
    "t": "table",
@@ -370,7 +370,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "The running API also serves its full reference, including the routes this page leaves out, at <code>http://localhost:8000/docs</code> (Swagger), <code>/redoc</code>, and <code>/openapi.json</code>."
+   "html": "The running API also serves its full reference, including the routes this page skips, at <code>http://localhost:8000/docs</code> (Swagger), <code>/redoc</code> and <code>/openapi.json</code>."
   },
   {
    "t": "h2",
@@ -378,18 +378,18 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "Kairos has two kinds of credential, and each route accepts only one of them."
+   "html": "Kairos uses two kinds of credentials, and each route only accepts one of them."
   },
   {
    "t": "ul",
    "items": [
-    "<strong>Application API keys</strong> start with <code>kairos_</code> and authenticate the graph, memory, and search routes. A key reaches every graph its application owns, so your backend is responsible for end users' permissions.",
-    "<strong>Admin tokens</strong> start with <code>kairos_admin_</code> and authenticate the management routes for applications, API keys, and admin tokens. They grant full access to every application, so each operator should have their own."
+    "<strong>Application API keys</strong> start with <code>kairos_</code> and are used for the graph, memory and search routes. A key can reach every graph its application owns, so it’s up to your backend to handle your users’ permissions.",
+    "<strong>Admin tokens</strong> start with <code>kairos_admin_</code> and are used for the management routes (applications, API keys and admin tokens). They have full access to every application, so give each operator their own."
    ]
   },
   {
    "t": "p",
-   "html": "Send either one as a Bearer token:"
+   "html": "Either one is sent as a Bearer token."
   },
   {
    "t": "pre",
@@ -397,7 +397,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "A missing, invalid, or revoked credential returns <code>401</code> with a <code>WWW-Authenticate: Bearer</code> header:"
+   "html": "If the credential is missing, invalid or revoked, you’ll get a <code>401</code> with a <code>WWW-Authenticate: Bearer</code> header."
   },
   {
    "t": "pre",
@@ -405,7 +405,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "Application keys are not accepted on management routes, and admin tokens are not accepted on graph routes. A graph that does not exist and a graph owned by another application both return <code>404</code>, so a key cannot discover other applications' graphs."
+   "html": "Management routes don’t accept application keys, and graph routes don’t accept admin tokens. A graph that doesn’t exist and a graph owned by another application both return <code>404</code>, so a key can’t be used to find other applications’ graphs."
   },
   {
    "t": "h3",
@@ -413,7 +413,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "All of these take an admin token, and the dashboard calls them for you:"
+   "html": "These all take an admin token. You usually won’t call them yourself, because the dashboard does it for you."
   },
   {
    "t": "ul",
@@ -426,7 +426,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "The first admin token comes from the host CLI, which writes it straight to Postgres and saves it in <code>.env</code>:"
+   "html": "The first admin token comes from the host CLI. It writes the token straight to Postgres and saves it in <code>.env</code>."
   },
   {
    "t": "pre",
@@ -438,7 +438,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "A graph holds memories: a <strong>user graph</strong> for one end user of your application, or a <strong>shared graph</strong> for knowledge many users read. Keep the returned <code>id</code> for memory and search calls."
+   "html": "A graph is where memories live. A <strong>user graph</strong> belongs to one end user of your application, and a <strong>shared graph</strong> holds knowledge that many users read. Hold on to the <code>id</code> it returns, since memory and search calls need it."
   },
   {
    "t": "endpoint",
@@ -479,7 +479,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "The first call returns <code>201 Created</code>. Later calls with the same <code>user_id</code> return <code>200</code> and the same graph, keeping its original <code>name</code>."
+   "html": "The first call returns <code>201 Created</code>. After that, calls with the same <code>user_id</code> return <code>200</code> and the same graph, which keeps its original <code>name</code>."
   },
   {
    "t": "endpoint",
@@ -514,7 +514,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "The <code>Idempotency-Key</code> header is required. Sending the same key and body again within 24 hours returns the saved response; a different body with the same key, or a name already in use, returns <code>409</code>."
+   "html": "The <code>Idempotency-Key</code> header is required. If you send the same key and body again within 24 hours, you get the saved response back. A different body with the same key, or a name that’s already taken, returns <code>409</code>."
   },
   {
    "t": "endpoint",
@@ -524,7 +524,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "Returns every graph the key's application owns, oldest first, each with the same four fields as above."
+   "html": "Returns every graph the key’s application owns, oldest first. Each one has the same four fields as above."
   },
   {
    "t": "endpoint",
@@ -534,7 +534,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "Returns one graph's <code>id</code>, <code>kind</code>, <code>name</code>, and <code>created_at</code>, or <code>404</code> if the application does not own it."
+   "html": "Returns one graph’s <code>id</code>, <code>kind</code>, <code>name</code> and <code>created_at</code>. If the application doesn’t own the graph, you’ll get a <code>404</code>."
   },
   {
    "t": "h3",
@@ -542,20 +542,20 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "Each graph can store a config that steers extraction: custom entity and edge types, which edges may join which entities, entity types to skip, and free-text <code>instructions</code>."
+   "html": "Each graph can store a config that shapes extraction. It can define custom entity and edge types, which edges can connect which entities, entity types to skip, and free-text <code>instructions</code>."
   },
   {
    "t": "ul",
    "items": [
-    "<code>GET /v1/graphs/{graph_id}/ingestion-config</code> returns the config, or an empty one.",
+    "<code>GET /v1/graphs/{graph_id}/ingestion-config</code> returns the config, or an empty one if nothing is set.",
     "<code>PATCH /v1/graphs/{graph_id}/ingestion-config</code> merges a partial config into the stored one.",
     "<code>DELETE /v1/graphs/{graph_id}/ingestion-config</code> clears it.",
-    "<code>POST /v1/graphs/{graph_id}/ingestion-config/auto</code> reviews the graph's recent memories and proposes a config, tested against the current one before it is saved."
+    "<code>POST /v1/graphs/{graph_id}/ingestion-config/auto</code> looks at the graph’s recent memories and suggests a config. It tests the suggestion against the current config before saving it."
    ]
   },
   {
    "t": "p",
-   "html": "Prefer types without custom fields, with clear descriptions and <code>instructions</code>: in our tests, custom fields raised input tokens per memory by about 1.6–1.8× without improving recall."
+   "html": "We recommend types without custom fields, with clear descriptions and <code>instructions</code>. In our tests, custom fields increased input tokens per memory by about 1.6–1.8× without improving recall."
   },
   {
    "t": "h2",
@@ -563,7 +563,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "A memory is one piece of source content: text, JSON, or a conversation message. The API calls it an <em>episode</em>, so its routes end in <code>/episodes</code>. Kairos saves the source in Postgres, then extracts its entities and facts into the graph."
+   "html": "A memory is a single piece of source content: some text, some JSON or a conversation message. The API calls it an <em>episode</em>, which is why its routes end in <code>/episodes</code>. Kairos stores the source in Postgres, then pulls its entities and facts into the graph."
   },
   {
    "t": "endpoint",
@@ -622,15 +622,15 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "The request waits for extraction and returns <code>201 Created</code> with the memory's <code>id</code> and <code>status</code>. A JSON array becomes one memory, not a batch."
+   "html": "The request waits until extraction finishes, then returns <code>201 Created</code> with the memory’s <code>id</code> and <code>status</code>. A JSON array is saved as one memory, not as a batch."
   },
   {
    "t": "p",
-   "html": "The <code>Idempotency-Key</code> header is required, 1–255 characters. Repeating the same key and body within 24 hours returns <code>200</code> with the saved result instead of extracting again; reusing the key with a different body returns <code>409</code>."
+   "html": "The <code>Idempotency-Key</code> header is required and has to be 1–255 characters. If you repeat the same key and body within 24 hours, you get <code>200</code> with the saved result and nothing is extracted again. Reusing the key with a different body returns <code>409</code>."
   },
   {
    "t": "p",
-   "html": "Alice's move is a second memory, with its own key and a later <code>reference_time</code>:"
+   "html": "Alice’s move is a second memory, with its own key and a later <code>reference_time</code>."
   },
   {
    "t": "pre",
@@ -652,7 +652,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "Memories come newest first, without their content. <code>limit</code> is 1–100 and defaults to 20. When there are more, the response's <code>last_episode_created_at</code> and <code>last_episode_id</code> are set: send both back as query parameters for the next page. On the last page they are <code>null</code>."
+   "html": "Memories come back newest first, without their content. <code>limit</code> can be 1–100 and defaults to 20. If there are more, the response sets <code>last_episode_created_at</code> and <code>last_episode_id</code>, and you send both back as query parameters to get the next page. On the last page they’re <code>null</code>."
   },
   {
    "t": "endpoint",
@@ -662,7 +662,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "Returns the memory with its content: <code>id</code>, <code>graph_id</code>, <code>name</code>, <code>content</code>, <code>type</code>, <code>source_description</code>, <code>reference_time</code>, <code>created_at</code>, <code>status</code> (<code>pending</code>, <code>succeeded</code>, <code>failed</code>, or <code>deleted</code>), and <code>status_detail</code>, which explains a failure."
+   "html": "Returns the memory along with its content: <code>id</code>, <code>graph_id</code>, <code>name</code>, <code>content</code>, <code>type</code>, <code>source_description</code>, <code>reference_time</code>, <code>created_at</code>, <code>status</code> (<code>pending</code>, <code>succeeded</code>, <code>failed</code> or <code>deleted</code>), and <code>status_detail</code>, which explains what went wrong if extraction failed."
   },
   {
    "t": "endpoint",
@@ -672,11 +672,11 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "Removes the facts and entities only this memory supports and returns <code>204 No Content</code>. The source stays readable with status <code>deleted</code>."
+   "html": "Removes the facts and entities that only this memory supports, and returns <code>204 No Content</code>. You can still read the source afterwards, with its status set to <code>deleted</code>."
   },
   {
    "t": "p",
-   "html": "A memory that failed to extract can be tried again with <code>POST /v1/graphs/{graph_id}/episodes/{episode_id}/retry</code>, which recovers a <code>pending</code> one, ingests a <code>failed</code> one again, and returns a <code>succeeded</code> one as it is."
+   "html": "If a memory failed to extract, you can try it again with <code>POST /v1/graphs/{graph_id}/episodes/{episode_id}/retry</code>. A <code>pending</code> memory gets recovered, a <code>failed</code> one is ingested again, and a <code>succeeded</code> one is returned as it is."
   },
   {
    "t": "h2",
@@ -739,18 +739,18 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "The response always has <code>facts</code>, <code>entities</code>, and <code>episodes</code> lists, filled for the scopes you asked for. Each fact carries the memories it came from (<code>episode_ids</code>) and four times:"
+   "html": "The response always includes <code>facts</code>, <code>entities</code> and <code>episodes</code> lists, filled in for whichever scopes you asked for. Each fact lists the memories it came from (<code>episode_ids</code>) and carries four timestamps."
   },
   {
    "t": "ul",
    "items": [
-    "<code>valid_at</code> and <code>invalid_at</code>: when the fact became true and stopped being true in the world.",
-    "<code>created_at</code> and <code>expired_at</code>: when Kairos recorded the fact and when it retired it."
+    "<code>valid_at</code> and <code>invalid_at</code> say when the fact became true in the world and when it stopped being true.",
+    "<code>created_at</code> and <code>expired_at</code> say when Kairos recorded the fact and when it retired it."
    ]
   },
   {
    "t": "p",
-   "html": "Superseded facts stay in results, as Alice's Vancouver job does above, so read the time fields before treating a fact as current. A <code>score</code> only ranks results within one response. A fact with <code>context: true</code> was added because it sits near a top fact: context facts come after the ranked ones and do not count toward <code>limit</code>."
+   "html": "Facts that have been superseded still show up in results, like Alice’s Vancouver job above, so check the time fields before you treat a fact as current. A <code>score</code> only ranks results within a single response. A fact marked <code>context: true</code> was included because it sits close to a top fact. Context facts come after the ranked ones and don’t count toward <code>limit</code>."
   },
   {
    "t": "h3",
@@ -759,9 +759,9 @@ export const API = {
   {
    "t": "ul",
    "items": [
-    "<code>fast</code>: BM25 keyword search and vector similarity, combined with reciprocal rank fusion.",
-    "<code>balanced</code> (the default): <code>fast</code> plus context facts, up to five facts within two hops of each graph's top fact.",
-    "<code>accurate</code>: adds breadth-first graph traversal and a cross-encoder that reranks facts."
+    "<code>fast</code> combines BM25 keyword search and vector similarity using reciprocal rank fusion.",
+    "<code>balanced</code> (the default) is <code>fast</code> plus context facts, meaning up to five facts within two hops of each graph’s top fact.",
+    "<code>accurate</code> also adds breadth-first graph traversal and a cross-encoder that reranks the facts."
    ]
   },
   {
@@ -772,7 +772,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "Takes the same <code>query</code>, <code>graph_ids</code>, and <code>preset</code> (with <code>limit</code> defaulting to 15, and no <code>scopes</code>) and returns <code>{\"context\": \"...\"}</code>: one block of dated facts and verbatim excerpts from the top source memories, ready to place in your model's prompt:"
+   "html": "Takes the same <code>query</code>, <code>graph_ids</code> and <code>preset</code>, except that <code>limit</code> defaults to 15 here and there’s no <code>scopes</code>. It returns <code>{\"context\": \"...\"}</code>, a single block of dated facts plus verbatim excerpts from the top source memories, which you can put straight into your model’s prompt."
   },
   {
    "t": "pre",
@@ -784,7 +784,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "Errors return a JSON body with a <code>detail</code> field, usually a sentence:"
+   "html": "Errors come back as JSON with a <code>detail</code> field, which is usually a sentence."
   },
   {
    "t": "pre",
@@ -792,7 +792,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "Request-validation errors return <code>422</code> and list each problem instead:"
+   "html": "Validation errors return <code>422</code> and list each problem instead."
   },
   {
    "t": "pre",
@@ -833,7 +833,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "When saving a memory fails after its source is stored, the error also carries its <code>episode_id</code> and last known <code>status</code>:"
+   "html": "If saving a memory fails after its source has been stored, the error also includes the memory’s <code>episode_id</code> and its last known <code>status</code>."
   },
   {
    "t": "pre",
@@ -841,7 +841,7 @@ export const API = {
   },
   {
    "t": "p",
-   "html": "Fix the cause, then retry the memory with <code>POST /v1/graphs/{graph_id}/episodes/{episode_id}/retry</code>. Kairos does not retry automatically, and the API has no rate limit of its own: it saves one memory at a time."
+   "html": "Fix whatever caused it, then retry the memory with <code>POST /v1/graphs/{graph_id}/episodes/{episode_id}/retry</code>. Kairos won’t retry on its own, and the API has no rate limit of its own because it saves one memory at a time."
   }
  ]
 }
