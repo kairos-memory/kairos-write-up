@@ -529,20 +529,31 @@ uv run kairos login`}</code></pre>
                 LongMemEval-S. We matched the exact judge models and prompts used in published baselines, tracked true
                 prompt-cache write billing, and tested every change in controlled ablations.
               </p>
-              <p>
-                Testing exposed four major shortcomings in default Graphiti. First, strict fact retrieval hit an ~81%
-                accuracy ceiling (no matter how many facts we returned). Graphiti’s entity summaries quietly leaked undated,
-                invalidated facts which only confused the answering LLM and inflated costs. Replacing summaries with dated
-                facts and episode excerpts lifted LoCoMo from 79.5% to 88.0% while cutting context size by 27%. Second,
-                unconfigured ingestion often produced zero-fact episodes where we would expect multiple facts to be found. By
-                adding a blind A/B-gated, fieldless Auto-Config we fixed extraction gaps without the ~2× token overhead of
-                custom fields. Third, by utilizing an open-source, locally-hosted embedding model we were able to avoid cloud
-                embedding round-trips and fees, dropping search latency from 656 ms p95 to ~92–127 ms. Fourth, we weren’t
-                being judicious with our LLM calls during ingestion. By combining a rolling 5-episode prompt cache, a
-                single-call Joint Extractor with selective low-effort reasoning, and <code>state</code> versus <code>event</code> fact
-                protection cut chat ingestion costs by 51.8% of Graphiti’s out of the box baseline and eliminated false
-                invalidation of one-off historical events.
-              </p>
+              <p>Testing exposed four major shortcomings in default Graphiti:</p>
+              <ol className="findings">
+                <li>
+                  <strong>Fact retrieval hit a ceiling.</strong> Strict fact retrieval topped out at ~81% accuracy, no matter
+                  how many facts we returned. Graphiti’s entity summaries quietly leaked undated, invalidated facts, which
+                  only confused the answering LLM and inflated costs. Replacing summaries with dated facts and episode
+                  excerpts lifted LoCoMo from 79.5% to 88.0% while cutting context size by 27%.
+                </li>
+                <li>
+                  <strong>Ingestion missed facts.</strong> Unconfigured ingestion often produced zero-fact episodes where we
+                  would expect multiple facts to be found. Adding a blind A/B-gated, fieldless Auto-Config fixed these
+                  extraction gaps without the ~2× token overhead of custom fields.
+                </li>
+                <li>
+                  <strong>Search was slow.</strong> Switching to an open-source, locally hosted embedding model avoided cloud
+                  embedding round-trips and fees, dropping search latency from 656 ms p95 to ~92–127 ms.
+                </li>
+                <li>
+                  <strong>Ingestion was expensive.</strong> We weren’t being judicious with our LLM calls during ingestion.
+                  Combining a rolling 5-episode prompt cache, a single-call Joint Extractor with selective low-effort
+                  reasoning, and <code>state</code> versus <code>event</code> fact protection cut chat ingestion costs by
+                  51.8% from Graphiti’s out-of-the-box baseline, and eliminated false invalidation of one-off historical
+                  events.
+                </li>
+              </ol>
               <BenchLatency />
               <BenchCost />
               <p>

@@ -90,3 +90,9 @@
 .pager-link:hover .pager-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .pager-link:hover .pager-k { color: var(--ink-strong); }
 @media (max-width: 560px) { .pager { grid-template-columns: 1fr; } .pager-link.next { grid-column: 1; } }
+
+/* Section 6: the four benchmarking findings as a numbered list with bold lead-ins */
+.prose ol.findings { margin: 0 0 1.4em; padding-left: 1.6em; display: grid; gap: 14px; }
+.prose ol.findings li { padding-left: 4px; }
+.prose ol.findings li::marker { font-family: var(--mono); color: var(--muted); }
+.prose ol.findings strong { color: var(--ink-strong); }
