@@ -62,3 +62,24 @@
 /* bar charts: a short source note under the bars */
 .bx-note-sm { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .bx-row.dim .bx-lab, .bx-row.dim .bx-val { color: var(--muted); }
+/* fine print: where each published number comes from, and when it was published */
+.bx-src { list-style: none; margin: 10px 0 0 !important; padding: 0 !important; max-width: none !important; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.bx-src li { margin: 0 0 3px !important; padding: 0 !important; }
+
+/* ---------- company colours ----------
+   One fixed hue per company, used for its dots, its bars and the swatch on its fine-print line.
+   Text stays in the text colours; the swatch carries the match.
+   Palette checked with the dataviz validator (all pairs, light on #fff and dark on #0e0e0e). */
+.tone-min, .tone-min-dark { --co-kairos: var(--now); --co-zep: #00b894; --co-mem0: #8a3ffc; --co-supermemory: #c0306b; --co-graphiti: var(--retired); --co-full: var(--retired); }
+.tone-min-dark.tone-min-dark { --co-zep: #2bb596; --co-mem0: #8f6bff; --co-supermemory: #cf3e76; }
+.co-kairos { --co: var(--co-kairos); }
+.co-zep { --co: var(--co-zep); }
+.co-mem0 { --co: var(--co-mem0); }
+.co-supermemory { --co: var(--co-supermemory); }
+.co-graphiti { --co: var(--co-graphiti); }
+.co-full { --co: var(--co-full); }
+[class*='co-'] > .bx-dot { fill: var(--co); }
+.bx-row[class*='co-'] .bx-bar { background: var(--co); }
+.bx-src li { display: flex; align-items: baseline; gap: 8px; }
+.bx-sws { display: inline-flex; gap: 3px; flex: none; transform: translateY(1px); }
+.bx-sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--co); }
