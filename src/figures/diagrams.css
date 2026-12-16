@@ -281,3 +281,24 @@
   .al-line { margin-bottom: 19px; min-width: 12px; }
 }
 .al-thread { margin-top: 32px; }
+
+/* 2.1: full-context memory as a chat thread */
+.fh .dg-k { max-width: 620px; margin-left: auto; margin-right: auto; }
+.fh .ct-thread + .fh-v, .fh-v + .dg-k { margin-top: 6px; }
+.fh-v { display: flex; flex-direction: column; align-items: center; margin: 8px 0 18px; }
+.fh-req { position: relative; padding-top: 30px; }
+.fh-req-k { position: absolute; top: 9px; left: 12px; font: 500 10.5px var(--dgf); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.fh .ct-thread { gap: 10px; } .fh .ct-carried { gap: 8px; }
+/* 2.1, condensed: same content, smaller bubbles and tighter spacing */
+.fh .ct-thread { max-width: 500px; gap: 5px; }
+.fh .ct-bubble { font-size: 13.5px; line-height: 1.35; padding: 5px 10px 6px; border-radius: 8px; }
+.fh .ct-who { font-size: 9.5px; margin-bottom: 1px; }
+.fh .ct-carried { gap: 5px; padding: 26px 10px 10px; }
+.fh .fh-req-k { top: 8px; left: 10px; font-size: 9.5px; }
+.fh .dg-k { max-width: 500px; margin-bottom: 8px; }
+.fh-v { margin: 2px 0 10px; }
+.fh .dg-varrow { height: 30px; }
+.fh .dg-db { width: 130px; height: 50px; padding-top: 10px; font-size: 10.5px; }
+.fh .dg-db::before { height: 22px; }
+.fh .ct-caption { margin-top: 14px; }
+.fh .fh-div { max-width: 500px; margin: 14px auto; text-align: center; }

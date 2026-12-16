@@ -208,8 +208,43 @@ function VArrow({ label, into = false }) {
     </div>
   )
 }
+/* 2.1: full-context memory, told with the chat bubbles from 1.2 and 1.3.
+   Session 1 is two ordinary turns. Every message is saved as the message history, and in session 2
+   that whole history is sent first, in order, with Mark's new message at the end. */
+const S1 = [
+  ['Mark', 'right', 'Our application only accepts credit cards.'],
+  ['LLM', 'left', 'OK.'],
+  ['Mark', 'right', 'We ship to Canada and the US.'],
+  ['LLM', 'left', 'Got it.'],
+]
+function FullHistory() {
+  return (
+    <figure className="mine-fig dg ct fh">
+      <p className="dg-k">Session 1</p>
+      <div className="ct-thread">
+        {S1.map(([w, side, t]) => <Bubble key={t} who={w} side={side} text={t} />)}
+      </div>
+      <p className="ct-divider fh-div"><span>Conversation is saved and passed along with the next request</span></p>
+      <p className="dg-k">Session 2</p>
+      <div className="ct-thread">
+        <div className="ct-carried fh-req">
+          <span className="fh-req-k">Request sent to the LLM</span>
+          {S1.map(([w, side, t]) => <Bubble key={t} who={w} side={side} history text={t} />)}
+          <Bubble who="Mark" side="right" text="What payment methods do we support?" />
+        </div>
+        <Bubble who="LLM" side="left" good text="Only credit cards." />
+      </div>
+      <figcaption className="ct-caption">
+        The message history is every message from Mark and every answer from the LLM. In the next session, the whole
+        history goes first in the request, followed by Mark’s new message.
+      </figcaption>
+    </figure>
+  )
+}
+
 export function SessionMemory({ mode = 'full' }) {
   const full = mode === 'full'
+  if (full) return <FullHistory />
   return (
     <figure className="mine-fig dg dg-sm">
       <p className="dg-k">Session 1</p>
