@@ -20,7 +20,7 @@ function Edge({ rel, meta = [], state = '', both = false }) {
       <span className="dg-line" aria-hidden="true" />
       {rel && <span className="dg-rel">{rel}</span>}
       {meta.map((m) => (
-        <span key={m.t} className={`dg-meta ${m.k || ''}`}>{m.t}</span>
+        <span key={m.key || m.t} className={`dg-meta ${m.k || ''}`}>{m.t}</span>
       ))}
     </div>
   )
@@ -338,7 +338,11 @@ export function GraphFixes() {
       <div className="dg-gf-case">
         <p className="dg-k">Temporal blindness</p>
         <p className="dg-say dg-gf-say"><span className="dg-say-who">Ivy</span>I retired from my job.</p>
-        <Triple a="Ivy" rel="Works at" b="Google" state="retired" bDim meta={[{ t: 'Invalidated, kept', k: 'retired' }]} />
+        <Triple a="Ivy" rel="Works at" b="Google" state="retired" bDim
+          meta={[
+            { key: 'event', t: <>valid_at: Feb 3 · <b className="ts-hl">invalid_at: Jun 1</b></>, k: 'retired ts' },
+            { t: 'created_at: Feb 5 · expired_at: Jun 2', k: 'retired ts' },
+          ]} />
       </div>
       <div className="dg-gf-case">
         <p className="dg-k">Relational blindness</p>
@@ -349,6 +353,11 @@ export function GraphFixes() {
           <Node label="Bob" />
           <Edge rel="Lives in" />
           <Node label="Vancouver" />
+        </div>
+        {/* On a phone the three-node chain is too tight, so it splits into two hops */}
+        <div className="dg-gf-hops">
+          <Triple a="Ivy" rel="Reports to" b="Bob" />
+          <Triple a="Bob" rel="Lives in" b="Vancouver" />
         </div>
       </div>
     </figure>

@@ -310,3 +310,10 @@
 /* timestamp lines sit on the page colour so an angled edge passes behind them, not through them */
 .dg-meta.ts { background: var(--bg); padding: 0 4px; position: relative; z-index: 1; }
 @media (max-width: 560px) { .dg-meta.ts { font-size: 8.5px; padding: 0 2px; } }
+.dg-gf-hops { display: none; }
+@media (max-width: 560px) {
+  .dg-gf-chain { display: none !important; }
+  .dg-gf-hops { display: grid; gap: 18px; }
+}
+@media (max-width: 560px) { .dg-gf-hops .dg-node { font-size: 11px; letter-spacing: -0.01em; } }
+.dg-meta .ts-hl { color: var(--now); font-weight: 700; }
