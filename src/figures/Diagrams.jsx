@@ -150,11 +150,11 @@ export function Turns({ withContext = false }) {
 
 /* Sections 1.2 / 1.3: a chat thread. Mark's messages sit on the right, the LLM's on the left, and a divider
    marks where a new request begins. With history, the earlier turn rides along (dashed) inside the new request. */
-function Bubble({ who, text, side, history = false, good = false }) {
+function Bubble({ who, text, side, history = false, good = false, retrieved = false }) {
   return (
     <div className={`ct-row ${side}`}>
-      <p className={`ct-bubble ${side}${history ? ' history' : ''}${good ? ' good' : ''}`}>
-        <span className="ct-who">{who}{history && ' · history'}</span>
+      <p className={`ct-bubble ${side}${history ? ' history' : ''}${good ? ' good' : ''}${retrieved ? ' retrieved' : ''}`}>
+        <span className="ct-who">{who}{history && ' · history'}{retrieved && ' · retrieved'}</span>
         {text}
       </p>
     </div>
@@ -189,17 +189,6 @@ export function ChatThread({ withHistory = false }) {
 }
 
 /* Sections 2.1 / 2.2: what gets extracted into the memory database and what gets retrieved into the next session */
-function Chain() {
-  return (
-    <div className="dg-tr-chain">
-      <Node label="Mark" small />
-      <div className="dg-tr-edge"><Edge both /></div>
-      <Node label="Claude" small />
-      <div className="dg-tr-edge"><Edge both /></div>
-      <Node label="LLM" small />
-    </div>
-  )
-}
 function VArrow({ label, into = false }) {
   return (
     <div className={`dg-varrow${into ? ' into' : ''}`}>
@@ -217,71 +206,41 @@ const S1 = [
   ['Mark', 'right', 'We ship to Canada and the US.'],
   ['LLM', 'left', 'Got it.'],
 ]
-function FullHistory() {
+function FullHistory({ vector = false }) {
+  // With vector memory, only Mark's message that matches the new question is sent along.
+  const sent = vector ? S1.slice(0, 1) : S1
   return (
     <figure className="mine-fig dg ct fh">
       <p className="dg-k">Session 1</p>
       <div className="ct-thread">
-        {S1.map(([w, side, t]) => <Bubble key={t} who={w} side={side} text={t} />)}
+        {S1.map(([w, side, t], i) => <Bubble key={t} who={w} side={side} text={t} retrieved={false} />)}
       </div>
-      <p className="ct-divider fh-div"><span>Conversation is saved and passed along with the next request</span></p>
+      <p className="ct-divider fh-div">
+        <span>{vector ? 'Only messages similar to the new question are passed along' : 'Conversation is saved and passed along with the next request'}</span>
+      </p>
       <p className="dg-k">Session 2</p>
       <div className="ct-thread">
         <div className="ct-carried fh-req">
           <span className="fh-req-k">Request sent to the LLM</span>
-          {S1.map(([w, side, t]) => <Bubble key={t} who={w} side={side} history text={t} />)}
+          {sent.map(([w, side, t]) => vector
+            ? <Bubble key={t} who={w} side={side} retrieved text={t} />
+            : <Bubble key={t} who={w} side={side} history text={t} />)}
+          {vector && <p className="fh-skip">Not sent: “We ship to Canada and the US.”</p>}
           <Bubble who="Mark" side="right" text="What payment methods do we support?" />
         </div>
         <Bubble who="LLM" side="left" good text="Only credit cards." />
       </div>
       <figcaption className="ct-caption">
-        The message history is every message from Mark and every answer from the LLM. In the next session, the whole
-        history goes first in the request, followed by Mark’s new message.
+        {vector
+          ? 'Only the message that matches Mark’s new question is retrieved. The rest of the conversation stays in storage.'
+          : 'The message history is every message from Mark and every answer from the LLM. In the next session, the whole history goes first in the request, followed by Mark’s new message.'}
       </figcaption>
     </figure>
   )
 }
 
 export function SessionMemory({ mode = 'full' }) {
-  const full = mode === 'full'
-  if (full) return <FullHistory />
-  return (
-    <figure className="mine-fig dg dg-sm">
-      <p className="dg-k">Session 1</p>
-      <Chain />
-      <div className="dg-sm-v">
-        <VArrow />
-        <div className="dg-ctxwin">
-          <span className="dg-k">Context window</span>
-          <span className="mono">Mark: Our application only accepts credit cards.</span>
-          <span className="mono">LLM: OK.</span>
-        </div>
-        <VArrow label={full ? 'Extract everything' : 'Extract everything'} />
-      </div>
-      <div className="dg-sm-db">
-        <div className="dg-sm-v"><div className="dg-db"><span>Memory database</span></div></div>
-        <p className="dg-k dg-sm-s2">Session 2</p>
-      </div>
-      <div className="dg-sm-v">
-        <VArrow label={full ? 'Retrieve everything' : 'Only retrieve chunks semantically similar to the user query'} />
-        <div className={`dg-ctxwin${full ? ' bloat' : ''}`}>
-          <span className="dg-k">Context window</span>
-          {full ? (
-            <>
-              <span className="mono">Mark: Our application only accepts credit cards.</span>
-              <span className="mono">LLM: OK.</span>
-              {Array.from({ length: 9 }, (_, i) => <span key={i} className="dg-fill" style={{ width: `${[92, 70, 85, 60, 96, 78, 66, 88, 74][i]}%` }} />)}
-            </>
-          ) : (
-            <span className="mono">Mark: Our application only accepts credit cards.</span>
-          )}
-          <span className="mono added">Mark: What payment methods do we support?</span>
-        </div>
-        <VArrow into />
-      </div>
-      <Chain />
-    </figure>
-  )
+  return <FullHistory vector={mode !== 'full'} />
 }
 
 /* Section 2.3: adding validity metadata to facts, then invalidating similar facts that a new fact contradicts */

@@ -302,3 +302,7 @@
 .fh .dg-db::before { height: 22px; }
 .fh .ct-caption { margin-top: 14px; }
 .fh .fh-div { max-width: 500px; margin: 14px auto; text-align: center; }
+/* 2.2: the exchange vector search retrieved, marked in the accent colour */
+.ct-bubble.retrieved { border-style: dashed; border-color: var(--now); background: transparent; }
+.ct-bubble.retrieved .ct-who { color: var(--now); }
+.fh-skip { margin: 0; text-align: center; font: 500 10.5px var(--dgf); letter-spacing: 0.04em; color: var(--muted); text-decoration: line-through; text-decoration-color: var(--retired); }
