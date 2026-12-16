@@ -266,3 +266,18 @@
   .dg-pair > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
   .dg-pair > div > .dg-bubble { align-self: stretch; }
 }
+
+/* 1.1: end user → application → LLM, as three labelled boxes on one line */
+.al-row { display: flex; align-items: flex-end; justify-content: center; margin: 4px 0 6px; }
+.al-cell { display: flex; align-items: flex-end; flex: 1 1 0; max-width: 260px; }
+.al-cell:first-child { flex: 0 1 auto; }
+.al-part { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: none; }
+.al-box { display: inline-flex; align-items: center; justify-content: center; min-width: 120px; height: 44px; padding: 0 18px; border: 1.5px solid var(--ink-strong); border-radius: 8px; font: 500 15px var(--mono); color: var(--ink-strong); background: var(--bg); }
+.al-cell:nth-child(2) .al-box { background: var(--surface-2); }
+.al-cell:last-child .al-box { border-color: var(--now); }
+.al-line { flex: 1 1 auto; min-width: 20px; height: 1.5px; background: var(--ink); margin-bottom: 22px; }
+@media (max-width: 560px) {
+  .al-box { min-width: 0; padding: 0 10px; font-size: 13px; height: 38px; }
+  .al-line { margin-bottom: 19px; min-width: 12px; }
+}
+.al-thread { margin-top: 32px; }

@@ -93,18 +93,26 @@ export function TeamScenario() {
   )
 }
 
-/* 1.1: end user, application, LLM */
+/* 1.1: the three parts of an agentic application, then one request passing through them */
 export function AppLoop() {
   return (
-    <figure className="mine-fig dg">
-      <p className="dg-say"><span className="dg-say-who">Mark asks</span>What are some common payment methods for an e-commerce application?</p>
-      <div className="dg-row">
-        <Node label="Mark" sub="End user" />
-        <Edge both />
-        <Node label="Claude" sub="Application" />
-        <Edge both />
-        <Node label="Opus 5.5" sub="LLM" />
+    <figure className="mine-fig dg ct">
+      <div className="al-row">
+        {[['End user', 'Mark'], ['Application', 'Claude'], ['LLM', 'Opus 5.5']].map(([k, v], i) => (
+          <div key={k} className="al-cell">
+            {i > 0 && <span className="al-line" aria-hidden="true" />}
+            <div className="al-part">
+              <span className="dg-k">{k}</span>
+              <span className="al-box">{v}</span>
+            </div>
+          </div>
+        ))}
       </div>
+      <div className="ct-thread al-thread">
+        <Bubble who="Mark" side="right" text="What are some common payment methods for an e-commerce application?" />
+        <Bubble who="LLM" side="left" text="Common options include credit cards, digital wallets and bank transfers." />
+      </div>
+      <figcaption className="ct-caption">The application passes Mark’s question to the LLM and returns its answer.</figcaption>
     </figure>
   )
 }
