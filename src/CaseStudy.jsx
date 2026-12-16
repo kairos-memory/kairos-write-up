@@ -3,7 +3,6 @@ import { Children } from 'react'
 import Architecture from './figures/Architecture.jsx'
 import VectorFailures from './figures/VectorFailures.jsx'
 import { TeamScenario, AppLoop, ChatThread, SessionMemory, GraphFixes, TemporalMeta, CompareTable, KG, GraphKinds, VocabGraph, ConfigFig } from './figures/Diagrams.jsx'
-import MissedInvalidation from './figures/MissedInvalidation.jsx'
 import { BenchLocomoScatter, BenchLmeScatter, BenchLatency, BenchCost } from './figures/BenchFigs.jsx'
 import './case.css'
 
@@ -200,7 +199,6 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
                 knowledge, but there is one major limitation: <strong>invalidation relies on similarity</strong>. An existing fact must
                 be considered “similar enough” to an incoming fact to be retrieved and evaluated for contradictions.
               </p>
-              <MissedInvalidation />
 
               <h3>2.4 Improving relational reasoning</h3>
               <p>
