@@ -170,7 +170,7 @@ main.lay-bleed .hero { overflow: hidden; padding: 0 0 clamp(28px, calc(3 * var(-
   font-size: calc(39 * var(--vw, 1vw)) !important; line-height: 0.82 !important; letter-spacing: -0.03em !important;
   color: var(--ink-strong) !important;
 }
-.look-min .bleed-name { font-family: var(--mono); text-transform: uppercase; font-weight: 500; font-size: calc(32 * var(--vw, 1vw)) !important; letter-spacing: 0 !important; line-height: 0.9 !important; }
+.look-min .bleed-name { font-family: var(--mono); text-transform: uppercase; font-weight: 500; font-size: calc(29.7 * var(--vw, 1vw)) !important; letter-spacing: 0 !important; line-height: 0.9 !important; }
 .bleed-sub { font-size: clamp(18px, calc(1.9 * var(--vw, 1vw)), 24px); line-height: 1.4; color: var(--ink-strong); margin: 0; max-width: 34ch; text-wrap: balance; }
 .bleed-line { margin-top: clamp(16px, calc(2 * var(--vw, 1vw)), 28px); }
 .look-min .bleed-sub { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.02em; }
@@ -228,7 +228,7 @@ main.lay-bleed .team { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 /* the team's duck mascot sits on the foot of the banner's I, leaning on the stem as it leans on the k in the logo */
 /* the banner word is decoration: its tall box overlaps the buttons below, so it must not take clicks */
-.look-min .bleed-name { position: relative; pointer-events: none; }
+.look-min .bleed-name { position: relative; pointer-events: none; } /* sized so the K and the S each bleed about 1.5vw off the edge */
 .bleed-duck { position: absolute; left: 1.312em; top: 0.57em; height: 0.17em; width: auto; }
 .duck-line { fill: #2b2412; }
 .duck-body { fill: #fddc71; }
