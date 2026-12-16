@@ -96,3 +96,4 @@
 .prose ol.findings li { padding-left: 4px; }
 .prose ol.findings li::marker { font-family: var(--mono); color: var(--muted); }
 .prose ol.findings strong { color: var(--ink-strong); }
+.prose .pull { font-size: 20px; margin: 18px 0; color: var(--ink-strong); }

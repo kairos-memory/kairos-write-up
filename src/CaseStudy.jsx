@@ -7,9 +7,6 @@ import MissedInvalidation from './figures/MissedInvalidation.jsx'
 import { BenchLocomoScatter, BenchLmeScatter, BenchLatency, BenchCost } from './figures/BenchFigs.jsx'
 import './case.css'
 
-// Marks text Claude wrote or changed (shown with the "Claude's text" toggle).
-const M = ({ children }) => <span className="mine">{children}</span>
-
 // Table of contents. "draft" marks sections that have no prose in Case Study V1 yet.
 export const TOC = [
   { id: 's1', n: '1', title: 'Background: what is AI memory?' },
@@ -18,7 +15,7 @@ export const TOC = [
   { id: 's4', n: '4', title: 'Introducing Kairos' },
   { id: 's5', n: '5', title: 'Walkthrough' },
   { id: 's6', n: '6', title: 'Benchmarking' },
-  { id: 's7', n: '7', title: 'Design decisions and tradeoffs', draft: true },
+  { id: 's7', n: '7', title: 'Engineering challenges and design decisions', draft: true },
   { id: 's8', n: '8', title: 'Future work', draft: true },
 ]
 
@@ -88,17 +85,18 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
             <Chapters current={active}>
             <section className="cs-intro">
               <p>
-                Like human memory, AI memory must account for a world that continuously evolves. Information that was once
-                accurate may no longer reflect the current state, yet it remains valuable for understanding the past and how
-                facts changed over time.
+                AI agents operate in a world that constantly evolves. What was true yesterday may no longer be true today,
+                and each change can ripple across related facts. Yet, historical facts remain valuable for explaining how
+                the present came to be.
               </p>
               <p>
-                This knowledge must be represented in a way that allows agents to reliably retrieve relevant information that
-                fits the LLM’s limited context window for an accurate response to users.
+                Like human memory, an agent’s memory must preserve the current state of facts, their historical context,
+                and the relationships between them. When responding to queries, it must also retrieve temporally relevant
+                knowledge.
               </p>
               <p>
-                <strong>Kairos</strong> is an open-source, self-hosted memory system that gives agentic applications accurate, time-aware
-                context over changing, interconnected information.
+                <strong>Kairos</strong> is an open-source, self-hosted temporal memory system built for this purpose. It gives agentic
+                applications time-aware context over an evolving, interconnected knowledge base.
               </p>
             </section>
 
@@ -120,7 +118,7 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
               <AppLoop />
 
               <h3>1.2 LLMs are stateless</h3>
-              <p><strong>By itself, the LLM remembers nothing between requests:</strong></p>
+              <p>By itself, the LLM retains no memory between requests:</p>
               <ChatThread />
               <p>
                 So if the model itself doesn’t remember anything, how does an application like Claude seem to remember
@@ -129,16 +127,16 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
 
               <h3>1.3 The context window</h3>
               <p>
-                The answer lies in the LLM’s <strong>context window</strong>. Behind the scenes, Claude passes your conversation history to
-                the LLM’s context window, allowing the model to see and “remember” your past messages:
+                The answer lies in the LLM’s <strong>context window</strong>. Behind the scenes, Claude passes your conversation history
+                with each request, giving the model access to your previous messages:
               </p>
               <ChatThread withHistory />
               <p>
-                The context window is how an LLM sees and “remembers” information from previous conversations. So every
-                memory system ultimately boils down to
-                the same question: “what do we put in the context window?”
+                If LLMs rely on the context window to recall information, then every memory system ultimately boils down to
+                the same question:
               </p>
-              <p>To illustrate this, let’s design a memory system for an agentic application like Claude.</p>
+              <p className="pull"><strong>What do we put in the context window?</strong></p>
+              <p>To illustrate this, let’s walk through the design of an agentic memory system.</p>
             </section>
 
             <section id="s2">
@@ -147,25 +145,24 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
               <h3>2.1 Full-context memory</h3>
               <p>
                 Let’s start with the simplest possible approach: <strong>full-context memory</strong>. Like the name suggests, this approach
-                passes the entire conversation history on every turn:
+                passes the entire conversation history to the LLM on every turn:
               </p>
               <SessionMemory mode="full" />
               <p>
-                Full-context memory works best when the history is small enough to fit comfortably into the context window,
-                or when complete historical context is important. Append-only histories also benefit from prompt caching
-                which can reduce costs and latency. Its implementation simplicity makes it a reasonable first default.
+                Full-context memory works best when the history fits comfortably within the context window and complete
+                historical context is important. Its simplicity makes it a reasonable first default.
               </p>
+              <p>However, full-context memory has significant limitations:</p>
+              <ul>
+                <li>Every request contains the full conversation history, so token costs and latency scale poorly.</li>
+                <li>Filling the context window with noise reduces the model’s ability to identify relevant details, causing response quality to suffer.</li>
+                <li>The context window is finite, so an unbounded conversation history will eventually outgrow it.</li>
+              </ul>
               <p>
-                However, full-context memory does have significant limitations. Every request contains the full history, so
-                token cost and latency scale poorly. Response quality suffers as well, since filling the context window with
-                redundant or irrelevant information negatively impacts the model’s ability to identify relevant details. And
-                because the context window is finite, any unbounded history will eventually outgrow it.
-              </p>
-              <p>
-                When the context window reaches near-capacity, we can reclaim some space by <strong>compacting</strong> the existing context.
-                Compaction is inherently lossy, so it cannot be repeated indefinitely without compounding data loss. The only
-                real way to prevent data loss is to add <strong>persistence</strong>: save the full history to an external source of truth,
-                such as a database. But once the history outgrows the context window, the same problem remains.
+                As the context window approaches capacity, we can reclaim some space by <strong>compacting</strong> the existing context.
+                However, compaction is inherently lossy, so it cannot be repeated indefinitely without compounding data loss.
+                We can prevent data loss by <strong>persisting</strong> the full history to an external source of truth, such as a
+                database. But once the history outgrows the context window, the same problems remain.
               </p>
               <p>
                 Let’s try a different approach: instead of supplying the context window with the entire conversation
@@ -175,13 +172,14 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
               <h3>2.2 Optimizing the context window</h3>
               <p>
                 One possible solution is to use a <strong>vector-based memory system</strong>. In this approach, each message is converted
-                into a <strong>vector embedding,</strong> which is a numerical representation of its meaning. The system can then search for
-                messages based on their similarity to the user’s query:
+                into a <strong>vector embedding</strong> that represents its meaning. The system can then search for messages based on
+                their semantic similarity to the user’s query:
               </p>
               <SessionMemory mode="vector" />
               <p>
-                When the system only needs to support simple queries over a stable, unchanging knowledge base, vector-based
-                memory is usually sufficient. But if the system needs to answer more complex queries involving <strong>temporal</strong> or <strong>relational reasoning</strong>, vector search alone falls short.
+                Vector-based memory works well for simple queries over a stable, unchanging knowledge base. But if the system
+                needs to answer more complex queries involving <strong>temporal</strong> or <strong>relational reasoning</strong>, vector search
+                alone can fall short.
               </p>
               <VectorFailures />
               <p>Let’s see what we can do to address these failures.</p>
@@ -193,20 +191,20 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
               </p>
               <TemporalMeta episode={1} />
               <p>
-                Then, when a new fact enters the system, pull out similar facts and mark them as invalid if they contradict
-                the new fact:
+                When a new fact enters the system, we retrieve semantically similar facts, and mark them as invalid if they
+                contradict the new fact:
               </p>
               <TemporalMeta episode={2} />
               <p>
-                Validity windows and fact invalidation allows our system to distinguish between historical and current
-                knowledge, but there is one major flaw: <strong>invalidation relies on similarity</strong>. An existing fact must be “similar
-                enough” to a new fact to be surfaced and invalidated.
+                Validity windows and fact invalidation allow our system to distinguish between historical and current
+                knowledge, but there is one major limitation: <strong>invalidation relies on similarity</strong>. An existing fact must
+                be considered “similar enough” to an incoming fact to be retrieved and evaluated for contradictions.
               </p>
               <MissedInvalidation />
 
               <h3>2.4 Improving relational reasoning</h3>
               <p>
-                Improving relational reasoning in a vector-based system is difficult, as each embedding represents a
+                Improving relational reasoning in a vector-based system is challenging because each embedding represents a
                 distinct, isolated fact. One possible approach is to use <strong>multi-hop retrieval</strong>:
               </p>
               <ol className="hops">
@@ -217,17 +215,17 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
                 <li>Repeat until the original question can be answered.</li>
               </ol>
               <p>
-                Multi-hop retrieval allows our system to reason across relationships. However, there are two
-                major flaws with this approach:
+                Multi-hop retrieval allows our system to reason across relationships by using the results of one search to
+                inform the next. However, there are two major flaws with this approach:
               </p>
               <ol>
                 <li>
-                  Entities are not consolidated. “Ivy reports to Bob” and “Bob lives in Vancouver” exist as two distinct
-                  facts, and nothing specifies whether the two “Bob”s are the same entity.
+                  <strong>Entities are not consolidated.</strong> “Ivy reports to Bob” and “Bob lives in Vancouver” exist as two
+                  distinct facts, and nothing specifies whether the two “Bob”s are the same entity.
                 </li>
                 <li>
-                  Relationships are not structured. “Ivy reports to Bob” describes a relationship, but only in text. Nothing
-                  records the relationship itself, so the system has to re-derive each relationship during retrieval.
+                  <strong>Relationships are not structured.</strong> “Ivy reports to Bob” describes a relationship, but that
+                  relationship exists only in text. The system must infer it each time during retrieval.
                 </li>
               </ol>
 
@@ -236,12 +234,12 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
                 Both our solutions for temporal and relational blindness share the same root problem: <strong>facts are only connected by semantic similarity</strong>.
               </p>
               <ul>
-                <li>“Ivy retired from her job” contradicts “Ivy works at Google”. But the two facts don’t appear similar, so the old fact is never invalidated.</li>
+                <li>“Ivy retired from her job” contradicts “Ivy works at Google”. But if the two facts aren’t sufficiently similar, the old fact may never be retrieved and invalidated.</li>
                 <li>“Ivy reports to Bob” and “Bob reports to Ivy” appear nearly-identical, even though they describe opposite relationships.</li>
               </ul>
               <p>
-                There’s another approach we can take. Rather than treat each fact as an isolated chunk of meaning, we can
-                instead define those facts as explicit, structured relationships between entities, using a <strong>temporal knowledge graph</strong>.
+                Rather than treat each fact as an isolated chunk of meaning, what if we stored facts as explicit relationships
+                between entities instead? We can accomplish this using a <strong>temporal knowledge graph</strong>.
               </p>
               <p>
                 <strong>Knowledge graphs</strong> organize information as interconnected networks of <strong>nodes</strong> and <strong>edges</strong>. Each node represents an
@@ -250,204 +248,320 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
               </p>
               <KG step={1} />
               <p>
-                Temporal knowledge graphs extend basic knowledge graphs with temporal metadata (<code>valid_at</code> and <code>invalid_at</code>) on
+                <strong>Temporal knowledge graphs</strong> extend basic knowledge graphs with temporal metadata (<code>valid_at</code> and <code>invalid_at</code>) on
                 each fact. This allows our memory system to answer two questions:
               </p>
               <ul>
-                <li>When was a fact first true?</li>
-                <li>When did a fact stop being true?</li>
+                <li>When did a fact become true?</li>
+                <li>When did it stop being true?</li>
               </ul>
               <KG step={2} />
               <p>
                 <strong>Bi-temporal knowledge graphs</strong> extend temporal knowledge graphs with a second dimension of time,
                 allowing the system to distinguish between <strong>event time</strong> and <strong>system time</strong>:
               </p>
-              <p className="ts-k">Event time:</p>
+              <p className="ts-k"><strong>Event time</strong> describes when a fact was true in the world:</p>
               <ul>
-                <li><code>valid_at</code>: when the fact first became true in the world.</li>
+                <li><code>valid_at</code>: when the fact became true.</li>
                 <li><code>invalid_at</code>: when the fact stopped being true.</li>
               </ul>
-              <p className="ts-k"><strong>System time:</strong></p>
+              <p className="ts-k"><strong>System time</strong> describes when the system considered a fact to be true:</p>
               <ul>
-                <li><code>created_at</code>: when the fact was first recorded by the system.</li>
-                <li><code>expired_at</code>: when the fact was invalidated by the system.</li>
+                <li><code>created_at</code>: when the system recorded the fact.</li>
+                <li><code>expired_at</code>: when the system invalidated the fact.</li>
               </ul>
               <KG step={3} />
               <KG step={4} />
-              <p>With a temporal knowledge graph, both of our earlier problems are resolved:</p>
+              <p>
+                By tracking two dimensions, we can reconstruct both what was true at a given point in time, and what the
+                system knew at that time.
+              </p>
+              <p>Let’s revisit our earlier examples using a temporal knowledge graph:</p>
               <GraphFixes />
               <ul>
-                <li>When Ivy retires, the system compares the new fact against the existing facts connected to Ivy’s node, finds <code>Ivy--WORKS_AT--&gt;Google</code>, and invalidates it.</li>
-                <li>When asked where Ivy’s manager lives, the system searches for facts connected to Ivy’s node, finds <code>Ivy--REPORTS_TO--&gt;Bob</code>, then follows the edges on Bob’s node to find <code>Bob--LIVES_IN--&gt;Vancouver</code>.</li>
+                <li><strong>Temporal reasoning:</strong> When Ivy retires, the system compares the new fact against the existing facts connected to Ivy’s node, finds <code>Ivy--WORKS_AT--&gt;Google</code>, and invalidates it.</li>
+                <li><strong>Relational reasoning:</strong> When asked where Ivy’s manager lives, the system searches for facts connected to Ivy’s node, finds <code>Ivy--REPORTS_TO--&gt;Bob</code>, then follows the edges on Bob’s node to find <code>Bob--LIVES_IN--&gt;Vancouver</code>.</li>
               </ul>
-              <p>Next, let’s look at how existing memory solutions approach these same problems.</p>
+              <p>
+                In both scenarios, the graph provides the explicit connections between facts that would otherwise need to be
+                inferred during retrieval.
+              </p>
+              <p>Next, let’s look at how some existing systems approach these same challenges.</p>
             </section>
 
             <section id="s3">
               <h2><span>3</span>Existing solutions</h2>
+              <p>
+                While researching the agentic memory problem domain, we explored several existing solutions. Each took a
+                slightly different approach to storing and retrieving memories, with tradeoffs that helped shape what we
+                wanted to build with Kairos.
+              </p>
               <CompareTable />
+
+              <h3>3.1 DIY</h3>
               <p>
-                Several tools already give AI agents memory. We look at four of the most widely used, in the same order as
-                section 2: from vector-based memory to full temporal knowledge graphs.
-              </p>
-
-              <h3>3.1 Mem0</h3>
-              <p><strong>What:</strong> A memory and context layer for AI apps. It remembers user preferences, facts, and past context across sessions so models don’t have to replay the entire chat history. Mem0 comes as an open-source library and as a managed platform.</p>
-              <p><strong>How:</strong> An LLM pulls short “memories” (facts and preferences) out of conversations and stores them as embeddings in a vector database. Retrieval combines semantic similarity, keyword matching, and entity matching.</p>
-              <p><strong>The catch:</strong> Facts have no validity windows. Old memories are kept rather than marked as no longer true which could confuse the LLM. Graph memory is only available on the paid platform.</p>
-              <p><strong>Best for:</strong> Remembering user preferences across sessions, in assistants and customer support.</p>
-
-              <h3>3.2 Cognee</h3>
-              <p><strong>What:</strong> An open-source memory engine that turns documents, code, and conversations into a knowledge graph plus vector embeddings. While Mem0 focuses on extracting per-user preferences and chat facts, Cognee maps complex relationships across multiple files, codebases, and agents.</p>
-              <p><strong>How:</strong> A pipeline uses an LLM to extract entities and relationships into a graph, optionally following a custom ontology, and stores text chunks as vectors. Searches choose between graph and vector retrieval automatically.</p>
-              <p><strong>The catch:</strong> It extracts dates for time-based queries but doesn’t track when a fact stops being true.</p>
-              <p><strong>Best for:</strong> Grounding agents in a body of documents or domain knowledge, such as a company knowledge base or a collection of research papers.</p>
-              <p><strong>Link back:</strong> Cognee solves the relationship problem from section 2.4, connecting facts about the same entity (like “Ivy reports to Bob” and “Bob lives in Vancouver”). It doesn’t solve the time problem from 2.3: knowing which facts are no longer true.</p>
-
-              <h3>3.3 Graphiti</h3>
-              <p><strong>What:</strong> An open-source Python framework from the Zep team for building temporal knowledge graphs. It is the engine inside Zep, and Kairos builds on it.</p>
-              <p><strong>How:</strong> Episodes are added one at a time. An LLM extracts entities and facts and matches them to existing nodes. Every fact carries bi-temporal validity windows, and contradicted facts are invalidated rather than deleted. Search combines BM25, vector similarity, and graph traversal, then reranks the results. It runs on Neo4j, FalkorDB, or Amazon Neptune.</p>
-              <p><strong>The catch:</strong> It’s a library, not a service. It has no authentication, user management, or access control, and its own README describes its reference servers as not production-ready.</p>
-              <p><strong>Best for:</strong> Developers building their own memory layer over data that keeps changing.</p>
-
-              <h3>3.4 Zep</h3>
-              <p><strong>What:</strong> A commercial, managed context and memory platform built on Graphiti.</p>
-              <p><strong>How:</strong> Applications send chat messages or business data. Zep builds temporal graphs for each user, plus shared graphs, and returns a ready-made context block for the prompt. It can be reached through Python, TypeScript, and Go SDKs, a REST API, and MCP.</p>
-              <p><strong>The catch:</strong> It runs only in Zep’s cloud since the self-hosted Community Edition was discontinued in April 2025. You pay per use, and your data lives on their servers.</p>
-              <p><strong>Best for:</strong> Production teams that want time-aware memory without running the infrastructure themselves.</p>
-
-              <h3>Where this leaves us</h3>
-              <p>
-                Each of these tools covers part of what Mark, Ivy, and Alex need. Mem0 and Cognee don’t track when facts stop
-                being true. Graphiti does, but it’s a library the team would have to turn into a secure, multi-user service
-                themselves. Zep is that service, but only as a paid cloud product that holds their data.
+                For applications with relatively simple memory requirements, building a basic vector database and similarity
+                search may be sufficient.
               </p>
               <p>
-                Kairos fills that gap. It’s open source and self-hosted, built on Graphiti’s bi-temporal knowledge graph, and
-                supports user and shared graphs with API-key access through an API, SDK, and MCP server.
+                However, as facts change and relationships grow more complex, developers would need to handle entity
+                resolution, contradiction detection, fact invalidation, and retrieval themselves. Given the engineering
+                effort required to build and maintain their own memory pipeline, it may be worth considering a pre-built
+                solution.
+              </p>
+
+              <h3>3.2 Open-source solutions</h3>
+              <ul>
+                <li>
+                  <strong>Mem0 OSS takes a vector-first approach,</strong> using an LLM to extract and retrieve facts from
+                  conversations. It is well suited for applications that need to remember stable facts and preferences with
+                  minimal integration overhead. Mem0’s main limitation is that its open-source version does <strong>not</strong> provide
+                  temporal or relational reasoning.
+                </li>
+                <li>
+                  <strong>Cognee combines vector search with knowledge graphs to</strong> map complex multi-hop relationships across
+                  data from multiple sources. Out of the box, it can answer time-based queries such as “What happened in
+                  2012?”, but not validity-based queries such as “Which of these facts is still true today?”
+                </li>
+                <li>
+                  <strong>Graphiti</strong> is an open-source framework for building and querying bi-temporal knowledge graphs. It
+                  provides the core operations needed to answer time-based, validity-based, and multi-hop queries. However,
+                  it is <strong>not a complete solution on its own</strong>. Developers would need to build a service around it to
+                  manage access, preserve source data, and customize ingestion and retrieval behaviour.
+                </li>
+              </ul>
+              <p>
+                Open-source self-hosted solutions give developers full control over their data and infrastructure, but it
+                makes them responsible for the deployment, maintenance, and scaling of their memory systems. Teams looking
+                for a more hands-off approach may want to consider a managed solution instead.
+              </p>
+
+              <h3>3.3 Managed solutions (memory-as-a-service)</h3>
+              <p>
+                Many open-source solutions offer managed platforms as a paid service. For example, <strong>Mem0 Platform</strong> and <strong>Cognee
+                Cloud</strong> are managed versions of Mem0 and Cognee, respectively. <strong>Zep</strong> is a memory-as-a-service (MaaS) layer
+                built on Graphiti, adding production features that extend Graphiti’s capabilities: APIs, SDKs, graph access
+                control, tenant management, and hosted infrastructure.
+              </p>
+              <p>While managed solutions are convenient, they come with their own tradeoffs:</p>
+              <ul>
+                <li><strong>Data custody:</strong> User data typically lives on the provider’s infrastructure, which can be an issue for teams with strict data compliance requirements.</li>
+                <li><strong>Vendor lock-in:</strong> Switching providers can involve considerable engineering effort to rewrite integration code and migrate data.</li>
+                <li><strong>Pricing:</strong> Teams have limited control over pricing and remain subject to the provider’s billing model.</li>
+              </ul>
+
+              <h3>3.4 Where this leaves us</h3>
+              <p>
+                Each of these solutions address part of what Mark, Ivy, and Alex need. Of the open-source solutions we
+                explored, Graphiti most closely met their temporal and relational reasoning needs. However, Graphiti is a
+                library the team would have to turn into a secure, multi-user service themselves. Zep provides that service,
+                but introduces dependencies on a managed provider’s infrastructure and pricing model.
+              </p>
+              <p>
+                How can a team gain the bi-temporal capabilities of Graphiti and the ease of integration of a managed service,
+                all while retaining control over their infrastructure and data?
               </p>
             </section>
 
             <section id="s4">
               <h2><span>4</span>Introducing Kairos</h2>
-              <h3>4.1 Overview</h3>
               <p>
-                Kairos is an open-source, self-hosted memory system built around bi-temporal knowledge graphs. Rather than
-                relying on paid, managed memory platforms or building complex memory infrastructure themselves, developers
-                can directly integrate Kairos into their AI applications.
+                Kairos fills that gap as an open-source, self-hosted memory system built on Graphiti’s bi-temporal knowledge
+                graphs. It adds what the team would otherwise need to build themselves: APIs, SDKs, MCP servers,
+                authentication, graph access control, and tenant management. With Kairos, developers can integrate time-aware
+                memory into their agentic applications without relying on a managed service or building their own memory
+                pipeline.
               </p>
+
+              <h3>4.1 Terminology</h3>
               <p>
-                Under the hood, Kairos builds upon Graphiti as the underlying open-source knowledge graph framework. Graphiti
-                extracts entities and facts from source episodes, organizes them into an interconnected graph, and stores the
-                result in a Neo4j database.
+                First, let’s define some terminology. Remember Ivy? While working on the checkout feature for the e-commerce
+                application, she sends her AI agent the following message: “During checkout, review the inventory first
+                before accepting an order.”
               </p>
+              <p>This is an <strong>episode</strong>: a raw, unprocessed input that we want to preserve in the system.</p>
               <p>
-                Let’s recap a few terms you’ll see in this discussion. Remember Ivy? She chats with her AI agent “During
-                checkout, review the inventory first before accepting an order”.
+                From each episode, we extract <strong>entities</strong> such as people, objects, and concepts, and store them as <strong>nodes</strong> in
+                the graph. We also extract the relationships between these entities, called <strong>facts</strong>, and store them as <strong>edges</strong> connecting
+                those nodes.
               </p>
               <VocabGraph />
+              <p>Kairos supports two types of graphs:</p>
               <ul>
-                <li><strong>Episodes:</strong> The original information we want to preserve.</li>
-                <li><strong>Entities:</strong> Distinct subjects extracted from the episode and represented as nodes in the graph.</li>
-                <li><strong>Facts:</strong> A relationship between entities, represented as a fact in the graph.</li>
-                <li><strong>User graph:</strong> A graph containing knowledge tied to an individual user, such as personal preferences and individual work context.</li>
-                <li><strong>Shared graph:</strong> A graph containing shared knowledge that multiple authorized users and agents can contribute to and retrieve from.</li>
+                <li><strong>User graphs</strong> contain knowledge specific to an individual user, such as Mark’s personal preferences and work context.</li>
+                <li><strong>Shared graphs</strong> contain knowledge shared between multiple users, such as the team’s architectural decisions and project requirements.</li>
               </ul>
               <GraphKinds />
-              <p>
-                Kairos provides multiple integration options through its API, SDK, and MCP server. This gives developers and
-                agents access to interconnected, time-aware knowledge while retaining control over their data and
-                infrastructure.
-              </p>
 
-              <h3><M>4.2</M> Architecture</h3>
-              <h4>Conceptual overview</h4>
+              <h3>4.2 System architecture</h3>
+              <p>
+                At the core of Kairos is a Python API that coordinates memory ingestion and retrieval. Graphiti runs within
+                the API process, interacting with Neo4j, a locally hosted embedding model, and external LLM providers to
+                construct and query the temporal knowledge graph.
+              </p>
               <Architecture />
 
-              <h4>Ingestion <M>and</M> extraction</h4>
+              <h4>Application architecture</h4>
+              <p>Kairos provides multiple integration options through its REST API, Python SDK, and MCP server.</p>
+              <div className="dd-wrap">
+                <table className="dd-table">
+                  <thead><tr><th>Component</th><th>Responsibility</th></tr></thead>
+                  <tbody>
+                    {[
+                      ['Python API', 'Coordinates ingestion, retrieval, authentication, and graph access.'],
+                      ['Graphiti', 'Handles temporal graph operations, including entity resolution and fact invalidation.'],
+                      ['PostgreSQL', 'Stores application records, credentials, graph ownership, ingestion configurations, and original episodes.'],
+                      ['Neo4j', 'Stores entities, relationships, and their temporal metadata.'],
+                      ['Local embedding model', 'Generates vector embeddings for semantic search and graph ingestion.'],
+                      ['Dashboard', 'Provides an administrative interface for managing applications, graphs, and developer access.'],
+                      ['MCP servers', 'Allow AI agents to interact with Kairos through MCP tools.'],
+                      ['External LLM providers', 'Support extraction, entity resolution, contradiction detection, and optional reranking.'],
+                    ].map(([c, r]) => <tr key={c}><td>{c}</td><td data-label="Responsibility">{r}</td></tr>)}
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>Storage architecture</h4>
+              <p>Kairos uses two databases to separate application data from graph memory.</p>
               <p>
-                The first core phase is ingestion. Kairos identifies how incoming knowledge is represented, relates to
-                existing knowledge, and where it should be stored.
+                While Neo4j provides the graph structure needed to represent interconnected knowledge, we needed an
+                independent store for application records, access credentials, graph ownership, and original episodes.
+                PostgreSQL allowed us to manage these records independently of Graphiti’s extraction and retrieval processes.
+              </p>
+              <p>
+                We chose Neo4j Community Edition because it supported our graph storage requirements without requiring a paid
+                licence. The tradeoff is that our deployment operates without native clustering. If the Neo4j instance becomes
+                unavailable, graph operations remain unavailable until it recovers.
               </p>
 
-              <h4>Step 0: Graph configuration</h4>
+              <h4>Self-hosted deployment</h4>
               <p>
-                Every application has different business requirements. For instance, a coding agent may want to capture bugs
-                and architectural decisions, while a healthcare support agent cares about patient symptoms and the resulting
-                diagnoses.
+                One of our goals with Kairos was to give developers full control over their data and infrastructure while
+                minimizing the operational complexity of deploying a memory system.
               </p>
               <p>
-                <strong>Custom ontology.</strong> Kairos exposes an ingestion configuration option that can be defined for
-                each graph to cater to the application domain. Developers gain increased control over how to represent
-                knowledge with custom entities, relationships, and prompts for guided LLM extraction.
+                <strong>Docker Compose.</strong> We packaged Kairos and its dependencies using Docker Compose, allowing developers to run
+                the API, PostgreSQL, Neo4j, and local embedding model together without provisioning each service
+                independently. Bundling these services into a single deployment also gave us a consistent environment to
+                develop, test, and maintain.
+              </p>
+              <p>
+                <strong>AWS deployment with Terraform.</strong> To simplify cloud deployment, we developed a Terraform proof of concept that
+                provisions Kairos within the developer’s own AWS account. Terraform provisions a virtual private cloud (VPC)
+                and a single EC2 instance running the same Docker Compose stack. Caddy handles HTTPS, while AWS Systems Manager
+                Parameter Store manages sensitive credentials.
+              </p>
+              <p>
+                One challenge was preserving application state during infrastructure upgrades. Replacing an EC2 instance could
+                result in the loss of database records and TLS certificates stored on its root volume.
+              </p>
+              <p>
+                To address this, we separated compute from persistent storage. PostgreSQL data, Neo4j data, and TLS
+                certificates reside on a dedicated, encrypted Elastic Block Store (EBS) volume that persists independently of
+                the EC2 instance. When an upgrade requires replacing the instance, the existing volume is reattached,
+                preserving the application’s state.
+              </p>
+              <p>
+                While a single-instance deployment reduces infrastructure costs and operational complexity, it introduces a
+                single point of failure and requires temporary downtime during instance replacement.
+              </p>
+
+              <h3>4.3 The memory pipeline</h3>
+              <p>At a high level, Kairos’ memory pipeline consists of two core phases: <strong>ingestion</strong> and <strong>retrieval</strong>.</p>
+
+              <h4>Ingestion</h4>
+              <p>
+                During <strong>ingestion</strong>, Kairos extracts entities and facts from an incoming episode, reconciles them with existing
+                knowledge, and stores them in the graph.
+              </p>
+
+              <h4>Step 0: Configure the graph</h4>
+              <p>
+                Every application has different business requirements. A coding agent might want to track architectural
+                design decisions and ongoing bugs, while a healthcare support agent might need to remember patient histories,
+                prescribed medications, and treatment plans.
+              </p>
+              <p>
+                To accommodate these differences, Kairos allows developers to define a custom ontology for each graph.
+                Developers can specify the entity and fact types to extract, along with custom extraction instructions catered
+                to their specific application domain.
               </p>
               <ConfigFig />
               <p>
-                <strong>Auto-configuration.</strong> An alternative mechanism is auto-configuration. It automatically
-                suggests custom types and extraction instructions based on previously ingested episodes.
+                Kairos also provides an auto-configuration feature, which suggests or improves a configuration based on
+                previously ingested episodes.
               </p>
 
-              <h4>Step 1: Episode submission</h4>
+              <h4>Step 1: Submit an episode</h4>
               <p>
-                Kairos accepts plain-text, speaker-labelled messages, and structured JSON as episodes. Each episode is
-                submitted to one authorized user or shared knowledge graph. Through the MCP connection, an agent uses the
-                available skills to decide which authorized graph is the most suitable.
+                Once the graph is configured, the first step in the ingestion pipeline is <strong>episode submission</strong>. Each episode
+                is submitted to exactly one target graph, in one of three formats: plain-text messages, speaker-labelled
+                conversation turns, or structured JSON data. The target graph is specified either manually (by the
+                developer), or through an MCP skill (by an agent).
               </p>
 
-              <h4>Step 2: Provenance</h4>
+              <h4>Step 2: Record the episode (provenance)</h4>
               <p>
-                Kairos persists the original episode in PostgreSQL before forwarding it to Graphiti for processing. This
-                durable record enables retries of failed ingestion attempts, prevents duplicate submissions, and allows
-                tracing extracted facts back to its source episode.
+                Once an episode is submitted, Kairos saves the original episode to Postgres before forwarding it to Graphiti
+                for processing. This durable record allows Kairos to retry failed ingestion attempts, detect duplicate
+                submissions, and trace extracted facts back to their source episodes.
               </p>
 
-              <h4>Step 3: Extraction <M>and</M> entity resolution</h4>
+              <h4>Step 3: Extract and resolve entities</h4>
               <p>
-                An LLM is used to extract entities and facts from the incoming episode. Matching entities in the graph are identified using its name and semantic similarity to determine if one
-                already exists or a new entity should be created. With entity resolution, new information is connected to
-                existing knowledge rather than creating independent records.
+                Next, an LLM extracts entities from the incoming episode and resolves them against the existing graph. Kairos
+                uses entity names and semantic similarity to find potential duplicates in the existing graph. If a duplicate
+                entity is found, the existing node is reused; otherwise, a new node is created. This process, known as <strong>entity
+                resolution</strong>, allows new facts to connect to existing knowledge without creating duplicate entities.
               </p>
 
-              <h4>Step 4: Knowledge reconciliation <M>and</M> storage</h4>
+              <h4>Step 4: Extract and resolve facts</h4>
               <p>
-                Before extracted facts are stored in Neo4j, they are first compared against existing relationships for
-                knowledge reconciliation. This process verifies whether new knowledge is being introduced, provides
-                additional evidence for an existing fact, or invalidates previous facts.
+                Fact resolution follows a similar process as entity resolution. Kairos compares each incoming fact against
+                existing ones to determine whether it introduces new knowledge, provides additional evidence for an existing
+                fact, or supersedes a previous one. When a fact is superseded, Kairos marks it as invalid while preserving its
+                history.
               </p>
-              <p>Entity summaries are also continuously updated to provide a consolidated description of the entity.</p>
 
-              <h4>Search <M>and</M> retrieval</h4>
+              <h4>Step 5: Update the graph</h4>
+              <p>Finally, the episode, entities, and facts are written to the target graph in Neo4j.</p>
+
+              <h4>Retrieval</h4>
               <p>
-                The next core phase is retrieval, which involves identifying what knowledge within the graph is most relevant
-                to a given query. Kairos combines retrieval, ranking, and context assembly for optimized context that informs
-                the agent’s response.
+                The second phase of the memory pipeline is <strong>retrieval</strong>, which involves finding, formatting, and returning the
+                most relevant knowledge for a given query.
               </p>
 
-              <h4>Step 5: Search configuration</h4>
-              <p>Each search request can choose a preset for how Kairos finds and ranks matches, and one or more scopes for what it returns.</p>
-              <p>Presets define the search behaviour:</p>
+              <h4>Step 6: Configure the search</h4>
+              <p>
+                Each search request can specify a <strong>preset</strong> to determine how Kairos finds and ranks results, and one or more <strong>scopes</strong> to
+                determine what it retrieves.
+              </p>
+              <p><strong>Presets</strong> define the search behavior:</p>
               <ul>
-                <li><strong className="mine">Fast:</strong> BM25 keyword search + vector search. Best for direct lookups where low latency matters.</li>
-                <li><strong className="mine">Balanced (Default):</strong> Adds nearby facts within the graph. Best for searches that require minimal surrounding context.</li>
-                <li><strong className="mine">Accurate:</strong> Traverses deeper within the graph, using a LLM to rerank facts. Best for ambiguous questions where additional context outweigh extra latency and model costs.</li>
-                <li><strong className="mine">Kairos Context:</strong> Adds dated facts with source episodes, assembled using the selected preset.</li>
+                <li><strong>Fast</strong> combines keyword search with vector search. Best for direct lookups where low latency matters.</li>
+                <li><strong>Balanced</strong> builds on Fast by retrieving neighbouring facts in the graph. Best for queries that require a small amount of surrounding context.</li>
+                <li><strong>Accurate</strong> explores a greater number of neighbouring facts and uses an LLM to rerank facts by relevance. Best for complex or ambiguous queries where additional context justifies the increased latency and cost.</li>
               </ul>
-              <p>Scopes define the types of knowledge to retrieve:</p>
-              <ul>
-                <li><strong className="mine">Facts (Default):</strong> Extracted relationships with dates and available source episode IDs.</li>
-                <li><strong className="mine">Entities:</strong> Named subjects within the graph.</li>
-                <li><strong className="mine">Episodes:</strong> Original source records.</li>
-              </ul>
+              <p>
+                <strong>Scopes</strong> define the knowledge types to retrieve. By default, Kairos returns facts, but developers can request any
+                combination of facts, entities, and episodes.
+              </p>
 
-              <h4>Step 6: Results <M>and</M> context block</h4>
-              <p>The context is returned in one of two available formats:</p>
-              <ul>
-                <li><strong className="mine">Structured search results:</strong> Individual facts, entities, or episodes with their metadata. This provides developers with greater control over how the retrieved knowledge is used.</li>
-                <li><strong className="mine">Context Blocks:</strong> Preformatted facts and episodes that are ready to be passed to the LLM.</li>
-              </ul>
+              <h4>Step 7: Retrieve and rank results</h4>
+              <p>Once the search is configured, Kairos retrieves and ranks relevant knowledge from the selected graphs using the chosen preset.</p>
+              <p>
+                Unlike ingestion, which targets a single graph, retrieval can span multiple graphs so that an agent can draw on
+                both personal and shared knowledge in a single request.
+              </p>
 
-              <h4>Step 7: LLM response</h4>
-              <p>The relevant context is supplied to the LLM for a final response to the user!</p>
+              <h4>Step 8: Format and return the context</h4>
+              <p>The retrieved knowledge is returned to the application in one of two formats:</p>
+              <ul>
+                <li><strong>Structured JSON</strong> returns results grouped by scope (<code>{'{ "facts": [...], "entities": [...], "episodes": [...] }'}</code>). Best for developers who want greater control over how to use the returned knowledge.</li>
+                <li><strong>Context block</strong> returns results as a pre-formatted text block. Best for agentic workflows where the returned knowledge is passed directly into a LLM’s context window.</li>
+              </ul>
+              <p>Lastly, the application can then supply the retrieved knowledge to the LLM for a final response to the end user!</p>
             </section>
 
             <section id="s5">
@@ -513,65 +627,59 @@ uv run kairos login`}</code></pre>
             <section id="s6">
               <h2><span>6</span>Benchmarking</h2>
               <p>
-                Our goal in benchmarking Kairos was to verify whether our open-source, self-hosted temporal knowledge graph
-                could match or beat paid hosted memory services on accuracy, latency, context size, and ingestion cost. A few
-                notes before we go any further. All public benchmarks were configured as intended by the developers.
-                Whenever possible we used identical LLM models and judge prompts as others. If a judgement call had to be
-                made we tried to err on the side of making the benchmark more difficult. We wanted to expose our flaws so we
-                could address them.
+                We benchmarked Kairos to test how it compared against other memory services on four measures: accuracy,
+                latency, context size, and ingestion cost.
               </p>
+              <p>To keep comparisons as fair as possible:</p>
+              <ul>
+                <li>We configured each public benchmark as intended by its developers.</li>
+                <li>Wherever possible, we used the same models and judge prompts as other evaluators.</li>
+                <li>Whenever benchmark instructions were ambiguous, we chose the interpretation that made the benchmark more difficult.</li>
+              </ul>
+              <p>We wanted the benchmarks to expose our solution’s flaws so that we could address them.</p>
               <p>
-                How data is presented to an LLM matters, it is not always enough to retrieve the relevant facts. Our
-                system must present data in a way that makes it easy for the LLM to transform that data into a useful answer. So,
-                rather than checking whether expected facts showed up in search results, we evaluated end-to-end answer
-                quality using blind judges across multiple domains: synthetic multi-graph healthcare and engineering-team
-                storylines, the full 10-conversation LoCoMo benchmark*, and a 50-question stratified sample of
-                LongMemEval-S. We matched the exact judge models and prompts used in published baselines, tracked true
-                prompt-cache write billing, and tested every change in controlled ablations.
+                We evaluated end-to-end answer quality using blind judges across four datasets: synthetic multi-graph
+                healthcare- and engineering-team storylines, the full 10-conversation LoCoMo benchmark*, and a 50-question
+                stratified sample of LongMemEval-S. We used the same judge models and prompts as the published baselines,
+                tracked true prompt-cache write billing, and tested every change in controlled ablations.
               </p>
-              <p>Testing exposed four major shortcomings in default Graphiti:</p>
-              <ol className="findings">
-                <li>
-                  <strong>Fact retrieval hit a ceiling.</strong> Strict fact retrieval topped out at ~81% accuracy, no matter
-                  how many facts we returned. Graphiti’s entity summaries quietly leaked undated, invalidated facts, which
-                  only confused the answering LLM and inflated costs. Replacing summaries with dated facts and episode
-                  excerpts lifted LoCoMo from 79.5% to 88.0% while cutting context size by 27%.
-                </li>
-                <li>
-                  <strong>Ingestion missed facts.</strong> Unconfigured ingestion often produced zero-fact episodes where we
-                  would expect multiple facts to be found. Adding a blind A/B-gated, fieldless Auto-Config fixed these
-                  extraction gaps without the ~2× token overhead of custom fields.
-                </li>
-                <li>
-                  <strong>Search was slow.</strong> Switching to an open-source, locally hosted embedding model avoided cloud
-                  embedding round-trips and fees, dropping search latency from 656 ms p95 to ~92–127 ms.
-                </li>
-                <li>
-                  <strong>Ingestion was expensive.</strong> We weren’t being judicious with our LLM calls during ingestion.
-                  Combining a rolling 5-episode prompt cache, a single-call Joint Extractor with selective low-effort
-                  reasoning, and <code>state</code> versus <code>event</code> fact protection cut chat ingestion costs by
-                  51.8% from Graphiti’s out-of-the-box baseline, and eliminated false invalidation of one-off historical
-                  events.
-                </li>
-              </ol>
+              <p>Testing exposed several bottlenecks in Graphiti:</p>
+              <div className="dd-wrap">
+                <table className="dd-table">
+                  <thead><tr><th>Problem (Graphiti)</th><th>Solution (Kairos)</th><th>Result (before → after)</th></tr></thead>
+                  <tbody>
+                    {[
+                      ['Graphiti’s entity summaries contained facts that are undated and possibly stale.', 'Replace entity summaries with dated facts and episode excerpts.', 'Accuracy (LoCoMo): 79.5% → 88.0%. Context size: −27%.'],
+                      ['Unconfigured ingestion often produced zero-fact episodes.', 'Add blind A/B-tested auto-configuration for custom ontologies.', 'Zero-fact episodes (LongMemEval-S): 41% → 2.2%.'],
+                      ['Hosted embedding model calls added round-trip latency during search.', 'Switch to an open-source, locally-hosted embedding model.', 'P95 latency: 656 ms → ~92–127 ms.'],
+                      ['Graphiti did not utilize prompt caching during ingestion.', 'Add a rolling 5-episode prompt cache.', 'Ingestion token cost: −39.6% (54.5% cached).'],
+                      ['Graphiti’s extraction pipeline made separate LLM calls for facts and entities.', 'Merge extraction into a single-call joint extraction pipeline.', 'Extraction token cost: −54.5%.'],
+                    ].map(([p, so, r]) => (
+                      <tr key={p}><td>{p}</td><td data-label="Solution (Kairos)">{so}</td><td data-label="Result (before → after)">{r}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <BenchLatency />
               <BenchCost />
               <p>
-                Addressing these bottlenecks allowed Kairos to reach 90.8% accuracy on LoCoMo at ~2,185 tokens. And 90.0%
-                (45/50, with 98.9% session recall) on LongMemEval-S using 2,614 tokens, which is 97.7% smaller than
-                full-history prompts. The main takeaway is that reliable AI memory depends less on larger context windows or
-                clever heuristics and more on clean extraction, strict temporal boundaries, and compact, verifiable context.
+                Addressing these bottlenecks allowed Kairos to reach 90.8% accuracy on LoCoMo at ~2,185 tokens, and 90.0%
+                (45/50, with 98.9% session recall) on LongMemEval-S at ~2,614 tokens (97.7% smaller than full-history prompts).
               </p>
               <BenchLocomoScatter />
               <BenchLmeScatter />
+              <p>
+                The main takeaway is that reliable AI memory depends less on large context windows or clever heuristics and
+                more on clean extraction, strict temporal boundaries, and compact, verifiable context.
+              </p>
               <p className="footnote">
-                *Though LoCoMo has fallen out of favor we still used it as one of our benchmarks. In a vacuum there are
-                better tests, but by replicating the exact conditions (judging prompts, LLM model selection) we are able to
-                use it to get an idea of how Kairos stacks up vs some of the leading options.
+                *Although LoCoMo is not the most rigorous benchmark by modern standards, we still included it in our
+                benchmarking work. By using the same judging prompts and models as other providers, we offer a consistent
+                comparison between Kairos and the leading alternatives.
               </p>
             </section>
 
-            <Stub id="s7" n="7" title="Design decisions and tradeoffs" />
+            <Stub id="s7" n="7" title="Engineering challenges and design decisions" />
             <Stub id="s8" n="8" title="Future work" />
             </Chapters>
           </article>
