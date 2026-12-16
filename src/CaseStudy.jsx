@@ -2,7 +2,7 @@ import Duck from './Duck.jsx'
 import { Children } from 'react'
 import Architecture from './figures/Architecture.jsx'
 import VectorFailures from './figures/VectorFailures.jsx'
-import { TeamScenario, AppLoop, ChatThread, SessionMemory, GraphFixes, TemporalMeta, CompareTable, KG, GraphKinds, VocabGraph, ConfigFig } from './figures/Diagrams.jsx'
+import { TeamScenario, AppLoop, ChatThread, SessionMemory, GraphFixes, TemporalMeta, CompareApproaches, KG, GraphKinds, VocabGraph, ConfigFig } from './figures/Diagrams.jsx'
 import { BenchLocomoScatter, BenchLmeScatter, BenchLatency, BenchCost } from './figures/BenchFigs.jsx'
 import './case.css'
 
@@ -294,7 +294,7 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
                 slightly different approach to storing and retrieving memories, with tradeoffs that helped shape what we
                 wanted to build with Kairos.
               </p>
-              <CompareTable />
+              <CompareApproaches />
 
               <h3>3.1 DIY</h3>
               <p>

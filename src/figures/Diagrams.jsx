@@ -299,7 +299,9 @@ const CMP_ROWS = [
 ]
 function Mark({ v }) {
   if (v.startsWith('$')) return <span className="dg-cmp-cost">{v}</span>
-  if (v !== 'y' && v !== 'n') return <span className="dg-cmp-txt">{v}</span>
+  // Ratings read as a scale: None (best) → Low → Medium → High (worst)
+  const lvl = { None: 'l0', Low: 'l1', Medium: 'l2', High: 'l3' }[v]
+  if (v !== 'y' && v !== 'n') return <span className={`dg-cmp-txt${lvl ? ` ${lvl}` : ''}`}>{v}</span>
   const label = { y: 'Yes', n: 'No' }[v]
   return (
     <svg className={`dg-cmp-ic ${v}`} viewBox="0 0 20 20" role="img" aria-label={label}>
@@ -308,26 +310,84 @@ function Mark({ v }) {
     </svg>
   )
 }
-export function CompareTable() {
+export function CompareTable({ cols = CMP_COLS, rows = CMP_ROWS, notes, ours = 'Kairos' }) {
   return (
-    <figure className="mine-fig dg dg-cmp">
+    <figure className={`mine-fig dg dg-cmp${cols.length > 5 ? ' wide' : ''}`}>
       <table>
         <thead>
           <tr>
             <th aria-label="Criteria" />
-            {CMP_COLS.map((c) => <th key={c} scope="col" className={c === 'Kairos' ? 'ours' : ''}><span className="dg-rel">{c}</span></th>)}
+            {cols.map((c) => <th key={c} scope="col" className={c === ours ? 'ours' : ''}><span className="dg-rel">{c}</span></th>)}
           </tr>
         </thead>
         <tbody>
-          {CMP_ROWS.map((r) => (
+          {rows.map((r) => (
             <tr key={r.label}>
               <th scope="row">{r.label}</th>
-              {r.v.map((v, i) => <td key={i} className={CMP_COLS[i] === 'Kairos' ? 'ours' : ''}><Mark v={v} /></td>)}
+              {r.v.map((v, i) => <td key={i} className={cols[i] === ours ? 'ours' : ''}><Mark v={v} /></td>)}
             </tr>
           ))}
         </tbody>
       </table>
+      {notes && <ul className="bx-src dg-cmp-notes">{notes.map((n) => <li key={n}>{n}</li>)}</ul>}
     </figure>
+  )
+}
+
+/* Option 1: open-source cores only, one tier per column */
+export function CompareOSS() {
+  return (
+    <CompareTable
+      cols={['Mem0 OSS', 'Cognee', 'Graphiti', 'Kairos']}
+      rows={[
+        { label: 'Multi-hop queries', v: ['n', 'y', 'y', 'y'] },
+        { label: 'Validity queries (“still true?”)', v: ['n', 'Dates only', 'y', 'y'] },
+        { label: 'Multi-user service (auth, access control, APIs)', v: ['Verify', 'Verify', 'n', 'y'] },
+      ]}
+      notes={[
+        'Open-source editions only, self-hosted. Managed tiers are not compared here.',
+        'Mem0 OSS: graph memory was removed from the open-source SDK and now sits on the managed Platform.',
+        'Cognee: tracks dates for time-based queries but does not mark facts as no longer true.',
+        'Graphiti: a library; access control, source records and a service layer are left to the developer.',
+      ]}
+    />
+  )
+}
+
+/* Option 2: approaches, not vendors */
+export function CompareApproaches() {
+  return (
+    <CompareTable
+      cols={['DIY', 'Open-source library', 'Managed service', 'Kairos']}
+      rows={[
+        { label: 'Data stays on your infrastructure', v: ['y', 'y', 'Usually not', 'y'] },
+        { label: 'Vendor lock-in', v: ['None', 'Low', 'High', 'Low'] },
+        { label: 'You control the cost', v: ['y', 'y', 'n', 'y'] },
+        { label: 'Work to build it', v: ['High', 'Medium', 'Low', 'Low'] },
+        { label: 'You run the servers', v: ['y', 'y', 'n', 'y'] },
+        { label: 'Temporal reasoning out of the box', v: ['n', 'Depends', 'Depends', 'y'] },
+      ]}
+    />
+  )
+}
+
+/* Option 3: vendors, with every tier named and a pricing model instead of dollar signs */
+export function CompareTiers() {
+  return (
+    <CompareTable
+      cols={['Mem0 OSS', 'Mem0 Platform', 'Cognee', 'Cognee Cloud', 'Graphiti', 'Zep', 'Kairos']}
+      rows={[
+        { label: 'Self-hosted', v: ['y', 'Enterprise only', 'y', 'n', 'y', 'Enterprise (BYOC) only', 'y'] },
+        { label: 'Multi-hop queries', v: ['n', 'Pro tier and up', 'y', 'y', 'y', 'y', 'y'] },
+        { label: 'Validity queries', v: ['n', 'Verify', 'Dates only', 'Dates only', 'y', 'y', 'y'] },
+        { label: 'Pricing model', v: ['Free, you host', 'Free tier, then $19–$249/mo', 'Free, you host', 'Free tier, then usage-based', 'Free, you host', 'Credits, from $125/mo', 'Free, you host'] },
+      ]}
+      notes={[
+        'Mem0: pricing page (Hobby free, Starter $19/mo, Pro $249/mo, Enterprise custom); graph memory starts at Pro; on-prem is Enterprise only. Checked Dec 2026.',
+        'Cognee: open-source engine is free to self-host; Cognee Cloud has a free account, then paid plans. Checked Dec 2026.',
+        'Zep: self-serve plans are credit based (Flex $125/mo); BYOC is an Enterprise option; Community Edition is discontinued. Checked Dec 2026.',
+      ]}
+    />
   )
 }
 
