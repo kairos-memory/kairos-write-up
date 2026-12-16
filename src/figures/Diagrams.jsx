@@ -2,7 +2,7 @@ import './diagrams.css'
 
 /* Minimal diagram kit, matching the "Knowledge graph diagrams" chat:
    grey circles with a dark outline for nodes, boxed mono uppercase labels for facts,
-   dark text for valid time, grey for recorded time, magenta only for the current fact,
+   dark text for event time (valid_at / invalid_at), grey for system time (created_at / expired_at), magenta only for the current fact,
    dashed grey + strikethrough for invalidated facts. Colours come from the active look. */
 
 function Node({ label, sub, dim, small }) {
@@ -362,14 +362,20 @@ export function KG({ step }) {
       <figure className="mine-fig dg">
         <Fork a="Maya"
           edges={[
-            { rel: 'Works at', state: 'retired', meta: [{ t: 'Jan 15 – Jun 1', k: 'retired' }, { t: 'Invalidated, kept', k: 'retired' }] },
-            { rel: 'Works at', state: 'now', meta: [{ t: 'Valid from Jun 1' }, { t: 'Recorded Jun 4', k: 'rec' }] },
+            { rel: 'Works at', state: 'retired', meta: [{ t: 'valid_at: Jan 15 · invalid_at: Jun 1', k: 'retired ts' }, { t: 'created_at: Mar 3 · expired_at: Jun 4', k: 'retired ts' }] },
+            { rel: 'Works at', state: 'now', meta: [{ t: 'valid_at: Jun 1 · invalid_at: None', k: 'ts' }, { t: 'created_at: Jun 4 · expired_at: None', k: 'rec ts' }] },
           ]}
           nodes={[{ label: 'Acme', dim: true }, { label: 'Globex' }]} />
       </figure>
     )
   }
-  const meta = step === 2 ? [{ t: 'Recorded Mar 3', k: 'rec' }] : step === 3 ? [{ t: 'Valid from Jan 15' }, { t: 'Recorded Mar 3', k: 'rec' }] : []
+  // Field names match the prose. Each line pairs one time dimension: valid_at / invalid_at (event time),
+  // created_at / expired_at (system time). A field not set yet reads None.
+  const meta = step === 2
+    ? [{ t: 'valid_at: Jan 15 · invalid_at: None', k: 'ts' }]
+    : step === 3
+      ? [{ t: 'valid_at: Jan 15 · invalid_at: None', k: 'ts' }, { t: 'created_at: Mar 3 · expired_at: None', k: 'rec ts' }]
+      : []
   return (
     <figure className="mine-fig dg dg-narrow">
       <Triple a="Maya" rel="Works at" b="Acme" meta={meta} />

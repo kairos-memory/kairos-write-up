@@ -306,3 +306,7 @@
 .ct-bubble.retrieved { border-style: dashed; border-color: var(--now); background: transparent; }
 .ct-bubble.retrieved .ct-who { color: var(--now); }
 .fh-skip { margin: 0; text-align: center; font: 500 10.5px var(--dgf); letter-spacing: 0.04em; color: var(--muted); text-decoration: line-through; text-decoration-color: var(--retired); }
+.dg-meta.ts { text-transform: none; letter-spacing: 0; }
+/* timestamp lines sit on the page colour so an angled edge passes behind them, not through them */
+.dg-meta.ts { background: var(--bg); padding: 0 4px; position: relative; z-index: 1; }
+@media (max-width: 560px) { .dg-meta.ts { font-size: 8.5px; padding: 0 2px; } }
