@@ -335,3 +335,16 @@
 .dg-cmp-txt.l1 { color: var(--cmp-ok); font-weight: 700; }
 .dg-cmp-txt.l2 { color: var(--cmp-mid); font-weight: 700; }
 .dg-cmp-txt.l3 { color: var(--cmp-bad); font-weight: 700; }
+
+/* 4.1: episode words colour-matched to the entities and facts they become (text only) */
+.look-min { --c1: #1f6fd1; --c2: #00876c; --c3: #6a4ce2; --c4: #d9480f; --c5: #c0306b; }
+.look-min.look-min-dark { --c1: #4c9ef0; --c2: #2bc59f; --c3: #9887ef; --c4: #ff8a4c; --c5: #e8679a; }
+.vw { font-weight: 700; }
+.vw.c1, .dg-node.c1 { --cc: var(--c1); } .vw.c2, .dg-node.c2 { --cc: var(--c2); } .vw.c3, .dg-node.c3 { --cc: var(--c3); }
+.vw.c4 { --cc: var(--c4); } .vw.c5 { --cc: var(--c5); }
+.vw { color: var(--cc); }
+.dg-node.c1, .dg-node.c2, .dg-node.c3 { color: var(--cc); }
+.dg-flabel.c4 .dg-rel { color: var(--c4); }
+.dg-flabel.c5 .dg-rel { color: var(--c5); }
+
+.dg-fl.c4, .dg-fl.c5 { stroke: var(--ink-strong); } .dg-mk.c4, .dg-mk.c5 { fill: var(--ink-strong); }

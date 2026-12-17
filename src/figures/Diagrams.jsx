@@ -5,10 +5,10 @@ import './diagrams.css'
    dark text for event time (valid_at / invalid_at), grey for system time (created_at / expired_at), magenta only for the current fact,
    dashed grey + strikethrough for invalidated facts. Colours come from the active look. */
 
-function Node({ label, sub, dim, small }) {
+function Node({ label, sub, dim, small, c }) {
   return (
     <div className={`dg-nodewrap${small ? ' small' : ''}`}>
-      <div className={`dg-node${dim ? ' dim' : ''}`}>{label}</div>
+      <div className={`dg-node${dim ? ' dim' : ''}${c ? ` ${c}` : ''}`}>{label}</div>
       {sub && <div className="dg-sub">{sub}</div>}
     </div>
   )
@@ -38,14 +38,14 @@ function Triple({ a, rel, b, meta, state, bDim }) {
 
 
 /* One node on the left, two angled edges to two nodes on the right */
-function Fork({ a, edges, nodes }) {
+function Fork({ a, aC, edges, nodes }) {
   return (
     <div className="dg-fork">
-      <Node label={a} />
+      <Node label={a} c={aC} />
       <div className="dg-forkedges">
         <svg className="dg-forksvg" aria-hidden="true">
           <defs>
-            {['ink', 'retired', 'now'].map((k) => (
+            {['ink', 'retired', 'now', 'c1', 'c2', 'c3', 'c4', 'c5'].map((k) => (
               <marker key={k} id={`dg-arrow-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
                 <path d="M0 1 L9 5 L0 9 Z" className={`dg-mk ${k}`} />
               </marker>
@@ -65,7 +65,7 @@ function Fork({ a, edges, nodes }) {
         ))}
       </div>
       <div className="dg-forknodes">
-        {nodes.map((n) => <Node key={n.label} label={n.label} dim={n.dim} />)}
+        {nodes.map((n) => <Node key={n.label} label={n.label} dim={n.dim} c={n.c} />)}
       </div>
     </div>
   )
@@ -474,12 +474,19 @@ export function GraphKinds() {
 
 /* 6.1: Ivy's episode, its entities and facts */
 export function VocabGraph() {
+  // Each word in the episode wears the colour of the entity or fact it becomes.
+  const W = ({ c, children }) => <b className={`vw ${c}`}>{children}</b>
   return (
     <figure className="mine-fig dg">
       <p className="dg-k">Episode</p>
-      <p className="dg-bubble">Ivy: “During checkout, review the inventory first before accepting an order.”</p>
+      <p className="dg-bubble">
+        Ivy: “During <W c="c1">checkout</W>, <W c="c4">review</W> the <W c="c2">inventory</W> first before{' '}
+        <W c="c5">accepting</W> an <W c="c3">order</W>.”
+      </p>
       <p className="dg-k">Entities and facts</p>
-      <Fork a="Checkout" edges={[{ rel: 'Reviews' }, { rel: 'Accepts' }]} nodes={[{ label: 'Inventory' }, { label: 'Order' }]} />
+      <Fork a="Checkout" aC="c1"
+        edges={[{ rel: 'Reviews', state: 'c4' }, { rel: 'Accepts', state: 'c5' }]}
+        nodes={[{ label: 'Inventory', c: 'c2' }, { label: 'Order', c: 'c3' }]} />
     </figure>
   )
 }
