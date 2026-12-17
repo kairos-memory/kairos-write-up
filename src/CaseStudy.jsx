@@ -2,7 +2,7 @@ import Duck from './Duck.jsx'
 import { Children } from 'react'
 import Architecture from './figures/Architecture.jsx'
 import VectorFailures from './figures/VectorFailures.jsx'
-import { TeamScenario, AppLoop, ChatThread, SessionMemory, GraphFixes, TemporalMeta, CompareApproaches, KG, GraphKinds, VocabGraph, ConfigFig } from './figures/Diagrams.jsx'
+import { TeamScenario, AppLoop, ChatThread, SessionMemory, GraphFixes, TemporalMeta, CompareApproaches, KG, VocabGraph, ConfigFig } from './figures/Diagrams.jsx'
 import { BenchLocomoScatter, BenchLmeScatter, BenchLatency, BenchCost } from './figures/BenchFigs.jsx'
 import './case.css'
 
@@ -389,7 +389,6 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
                 <li><strong>User graphs</strong> contain knowledge specific to an individual user, such as Mark’s personal preferences and work context.</li>
                 <li><strong>Shared graphs</strong> contain knowledge shared between multiple users, such as the team’s architectural decisions and project requirements.</li>
               </ul>
-              <GraphKinds />
 
               <h3>4.2 System architecture</h3>
               <p>
