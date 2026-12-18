@@ -97,3 +97,8 @@
 .prose ol.findings li::marker { font-family: var(--mono); color: var(--muted); }
 .prose ol.findings strong { color: var(--ink-strong); }
 .prose .pull { font-size: 20px; margin: 18px 0; color: var(--ink-strong); }
+
+/* Section 5: placeholder until the demo video is ready */
+.video-soon { border: 1.5px dashed var(--rule); border-radius: 10px; aspect-ratio: 16 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin: 28px 0; }
+.video-soon .video-soon-t { margin: 0; font: 600 18px var(--sans); color: var(--muted); }
+.prose .cs-hr { border: 0; border-top: 1px solid var(--rule); margin: 36px 0; max-width: 66ch; }

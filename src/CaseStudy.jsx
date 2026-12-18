@@ -12,10 +12,9 @@ export const TOC = [
   { id: 's2', n: '2', title: 'Designing a memory system' },
   { id: 's3', n: '3', title: 'Existing solutions' },
   { id: 's4', n: '4', title: 'Introducing Kairos' },
-  { id: 's5', n: '5', title: 'Walkthrough' },
-  { id: 's6', n: '6', title: 'Benchmarking' },
-  { id: 's7', n: '7', title: 'Engineering challenges and design decisions', draft: true },
-  { id: 's8', n: '8', title: 'Future work', draft: true },
+  { id: 's5', n: '5', title: 'Benchmarking' },
+  { id: 's6', n: '6', title: 'Engineering challenges and design decisions' },
+  { id: 's7', n: '7', title: 'Future work', draft: true },
 ]
 
 // Shows one chapter at a time (the intro sits on chapter 1), then Previous / Next links.
@@ -84,7 +83,7 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
             <Chapters current={active}>
             <section className="cs-intro">
               <p>
-                AI agents operate in a world that constantly evolves. What was true yesterday may no longer be true today,
+                AI agents operate in a constantly-changing world. What was true yesterday may no longer be true today,
                 and each change can ripple across related facts. Yet, historical facts remain valuable for explaining how
                 the present came to be.
               </p>
@@ -277,8 +276,8 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
               <p>Let’s revisit our earlier examples using a temporal knowledge graph:</p>
               <GraphFixes />
               <ul>
-                <li><strong>Temporal reasoning:</strong> When Ivy retires, the system compares the new fact against the existing facts connected to Ivy’s node, finds <code>Ivy--WORKS_AT--&gt;Google</code>, and invalidates it.</li>
-                <li><strong>Relational reasoning:</strong> When asked where Ivy’s manager lives, the system searches for facts connected to Ivy’s node, finds <code>Ivy--REPORTS_TO--&gt;Bob</code>, then follows the edges on Bob’s node to find <code>Bob--LIVES_IN--&gt;Vancouver</code>.</li>
+                <li><strong>Temporal reasoning:</strong> When Ivy retires, the system compares the new fact against the existing facts connected to Ivy’s node, finds <code>Ivy --WORKS_AT--&gt; Google</code>, and invalidates it.</li>
+                <li><strong>Relational reasoning:</strong> When asked where Ivy’s manager lives, the system searches for facts connected to Ivy’s node, finds <code>Ivy --REPORTS_TO--&gt; Bob</code>, then follows the edges on Bob’s node to find <code>Bob --LIVES_IN--&gt; Vancouver</code>.</li>
               </ul>
               <p>
                 In both scenarios, the graph provides the explicit connections between facts that would otherwise need to be
@@ -391,80 +390,21 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
               </ul>
 
               <h3>4.2 System architecture</h3>
-              <p>
-                At the core of Kairos is a Python API that coordinates memory ingestion and retrieval. Graphiti runs within
-                the API process, interacting with Neo4j, a locally hosted embedding model, and external LLM providers to
-                construct and query the temporal knowledge graph.
-              </p>
+              <p>Kairos consists of four main components:</p>
+              <ul>
+                <li><strong>FastAPI server:</strong> Coordinates authentication, graph access, ingestion, and retrieval.</li>
+                <li><strong>Postgres:</strong> Stores access permissions, configurations, and raw source episodes.</li>
+                <li><strong>Graphiti:</strong> Handles temporal graph operations, including episode extraction, entity resolution, and fact invalidation.</li>
+                <li><strong>Neo4j:</strong> Stores the bi-temporal knowledge graph built by Graphiti.</li>
+              </ul>
+              <p>Clients can connect to Kairos through the MCP server, Python SDK, or the REST API directly:</p>
               <Architecture />
 
-              <h4>Application architecture</h4>
-              <p>Kairos provides multiple integration options through its REST API, Python SDK, and MCP server.</p>
-              <div className="dd-wrap">
-                <table className="dd-table">
-                  <thead><tr><th>Component</th><th>Responsibility</th></tr></thead>
-                  <tbody>
-                    {[
-                      ['Python API', 'Coordinates ingestion, retrieval, authentication, and graph access.'],
-                      ['Graphiti', 'Handles temporal graph operations, including entity resolution and fact invalidation.'],
-                      ['PostgreSQL', 'Stores application records, credentials, graph ownership, ingestion configurations, and original episodes.'],
-                      ['Neo4j', 'Stores entities, relationships, and their temporal metadata.'],
-                      ['Local embedding model', 'Generates vector embeddings for semantic search and graph ingestion.'],
-                      ['Dashboard', 'Provides an administrative interface for managing applications, graphs, and developer access.'],
-                      ['MCP servers', 'Allow AI agents to interact with Kairos through MCP tools.'],
-                      ['External LLM providers', 'Support extraction, entity resolution, contradiction detection, and optional reranking.'],
-                    ].map(([c, r]) => <tr key={c}><td>{c}</td><td data-label="Responsibility">{r}</td></tr>)}
-                  </tbody>
-                </table>
-              </div>
-
-              <h4>Storage architecture</h4>
-              <p>Kairos uses two databases to separate application data from graph memory.</p>
+              <h3>4.3 Memory pipeline architecture</h3>
               <p>
-                While Neo4j provides the graph structure needed to represent interconnected knowledge, we needed an
-                independent store for application records, access credentials, graph ownership, and original episodes.
-                PostgreSQL allowed us to manage these records independently of Graphiti’s extraction and retrieval processes.
+                Next, let’s zoom in on Kairos’ memory pipeline architecture. At a high level, the pipeline consists of two core
+                phases: <strong>ingestion</strong> and <strong>retrieval</strong>.
               </p>
-              <p>
-                We chose Neo4j Community Edition because it supported our graph storage requirements without requiring a paid
-                licence. The tradeoff is that our deployment operates without native clustering. If the Neo4j instance becomes
-                unavailable, graph operations remain unavailable until it recovers.
-              </p>
-
-              <h4>Self-hosted deployment</h4>
-              <p>
-                One of our goals with Kairos was to give developers full control over their data and infrastructure while
-                minimizing the operational complexity of deploying a memory system.
-              </p>
-              <p>
-                <strong>Docker Compose.</strong> We packaged Kairos and its dependencies using Docker Compose, allowing developers to run
-                the API, PostgreSQL, Neo4j, and local embedding model together without provisioning each service
-                independently. Bundling these services into a single deployment also gave us a consistent environment to
-                develop, test, and maintain.
-              </p>
-              <p>
-                <strong>AWS deployment with Terraform.</strong> To simplify cloud deployment, we developed a Terraform proof of concept that
-                provisions Kairos within the developer’s own AWS account. Terraform provisions a virtual private cloud (VPC)
-                and a single EC2 instance running the same Docker Compose stack. Caddy handles HTTPS, while AWS Systems Manager
-                Parameter Store manages sensitive credentials.
-              </p>
-              <p>
-                One challenge was preserving application state during infrastructure upgrades. Replacing an EC2 instance could
-                result in the loss of database records and TLS certificates stored on its root volume.
-              </p>
-              <p>
-                To address this, we separated compute from persistent storage. PostgreSQL data, Neo4j data, and TLS
-                certificates reside on a dedicated, encrypted Elastic Block Store (EBS) volume that persists independently of
-                the EC2 instance. When an upgrade requires replacing the instance, the existing volume is reattached,
-                preserving the application’s state.
-              </p>
-              <p>
-                While a single-instance deployment reduces infrastructure costs and operational complexity, it introduces a
-                single point of failure and requires temporary downtime during instance replacement.
-              </p>
-
-              <h3>4.3 The memory pipeline</h3>
-              <p>At a high level, Kairos’ memory pipeline consists of two core phases: <strong>ingestion</strong> and <strong>retrieval</strong>.</p>
 
               <h4>Ingestion</h4>
               <p>
@@ -558,71 +498,11 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
                 <li><strong>Structured JSON</strong> returns results grouped by scope (<code>{'{ "facts": [...], "entities": [...], "episodes": [...] }'}</code>). Best for developers who want greater control over how to use the returned knowledge.</li>
                 <li><strong>Context block</strong> returns results as a pre-formatted text block. Best for agentic workflows where the returned knowledge is passed directly into a LLM’s context window.</li>
               </ul>
-              <p>Lastly, the application can then supply the retrieved knowledge to the LLM for a final response to the end user!</p>
+              <p>Finally, the application passes the retrieved knowledge to the answering LLM to generate an informed answer for the end user.</p>
             </section>
 
             <section id="s5">
-              <h2><span>5</span>Walkthrough</h2>
-              <p>Let’s follow Ivy’s team from a fresh Kairos deployment to an agent that remembers.</p>
-
-              <h3>Step 1: Set up access</h3>
-              <h4>Admin key setup</h4>
-              <p>After starting Kairos with Docker Compose, the Admin creates the first admin token on the host and requests a sign-in link:</p>
-              <pre className="code"><code>{`uv run kairos admin-tokens bootstrap --name first-admin
-uv run kairos login`}</code></pre>
-              <p>
-                The single-use link opens the dashboard for a 12-hour session. On the Dashboard tab, the operator creates an
-                application and its API keys. Each key is shown only once.
-              </p>
-              <h4>Developer invites</h4>
-              <p>
-                On the Developers tab, the Admin invites Ivy and grants her access to the team’s shared graph. Ivy opens the
-                link within 24 hours and claims the invite. Kairos creates her personal work graph and shows her API key and
-                the MCP endpoint.
-              </p>
-
-              <h3>Step 2: Inspect ingestion</h3>
-              <h4>Available configurations</h4>
-              <p>
-                Each graph can have an ingestion config: custom entity and relationship types, plus instructions that guide
-                extraction. Ivy could also use the auto-configuration, it proposes a config from the graph’s recent episodes,
-                and keeps it only if an LLM judge rates it at least as good as the current one.
-              </p>
-              <h4>Ingesting an episode</h4>
-              <p>Ivy’s application saves her message with the Python SDK (or <code>POST /v1/graphs/{'{graph_id}'}/episodes</code> over HTTP):</p>
-              <pre className="code"><code>{`episode = await client.episodes.create(
-    graph_id=graph.id,
-    name="Checkout rule",
-    content="During checkout, review the inventory first before accepting an order.",
-    type="text",
-)`}</code></pre>
-              <p>
-                In the dashboard, the Episodes tab shows the stored original, its status, and when it was received. The Graphs
-                tab shows the entities it produced and the facts between them, each linked back to its source episode.
-              </p>
-
-              <h3>Step 3: Search and inspect retrieval</h3>
-              <h4>API &amp; SDK</h4>
-              <p>Later, Alex’s agent asks how checkout handles orders:</p>
-              <pre className="code"><code>{`results = await client.search("How does checkout handle orders?", graph_ids=[team_graph.id])`}</code></pre>
-              <p>
-                Each fact comes back with its dates and source episode IDs. For a prompt-ready version, <code>client.get_context</code> (or
-                <code> POST /v1/search/context</code>) returns a context block of dated facts and source excerpts. The dashboard’s Search
-                &amp; traces panel shows which facts were found, how they ranked, and exactly what the model was sent.
-              </p>
-              <h4>MCP</h4>
-              <p>Developers can also skip code entirely. Ivy adds the MCP endpoint to her client with her API key, for example in Claude Code:</p>
-              <pre className="code"><code>{`claude mcp add --transport http kairos https://kairos.example.com/mcp --header "Authorization: Bearer <API key>"`}</code></pre>
-              <p>
-                Her agent can now call <code>list_graphs</code>, <code>search_memory</code>, and <code>add_memory</code>. With the Kairos skills installed
-                (<code>gh skill install kairos-memory/kairos --all --agent universal</code>), the agent recalls relevant memory when a task
-                starts and saves decisions and progress as it works, only to graphs Ivy can write to.
-              </p>
-              <p>For full setup steps, see the Kairos README and SDK guide on GitHub.</p>
-            </section>
-
-            <section id="s6">
-              <h2><span>6</span>Benchmarking</h2>
+              <h2><span>5</span>Benchmarking</h2>
               <p>
                 We benchmarked Kairos to test how it compared against other memory services on four measures: accuracy,
                 latency, context size, and ingestion cost.
@@ -640,10 +520,16 @@ uv run kairos login`}</code></pre>
                 stratified sample of LongMemEval-S. We used the same judge models and prompts as the published baselines,
                 tracked true prompt-cache write billing, and tested every change in controlled ablations.
               </p>
+              <p className="footnote">
+                *Although LoCoMo is not the most rigorous benchmark by modern standards, we still included it in our
+                benchmarking work. By using the same judging prompts and models as other providers, we offer a consistent
+                comparison between Kairos and the leading alternatives.
+              </p>
+
               <p>Testing exposed several bottlenecks in Graphiti:</p>
               <div className="dd-wrap">
                 <table className="dd-table">
-                  <thead><tr><th>Problem (Graphiti)</th><th>Solution (Kairos)</th><th>Result (before → after)</th></tr></thead>
+                  <thead><tr><th>Problem (baseline)</th><th>Solution (Kairos)</th><th>Result (before → after)</th></tr></thead>
                   <tbody>
                     {[
                       ['Graphiti’s entity summaries contained facts that are undated and possibly stale.', 'Replace entity summaries with dated facts and episode excerpts.', 'Accuracy (LoCoMo): 79.5% → 88.0%. Context size: −27%.'],
@@ -669,16 +555,95 @@ uv run kairos login`}</code></pre>
                 The main takeaway is that reliable AI memory depends less on large context windows or clever heuristics and
                 more on clean extraction, strict temporal boundaries, and compact, verifiable context.
               </p>
-              <p className="footnote">
-                *Although LoCoMo is not the most rigorous benchmark by modern standards, we still included it in our
-                benchmarking work. By using the same judging prompts and models as other providers, we offer a consistent
-                comparison between Kairos and the leading alternatives.
+            </section>
+
+            <section id="s6">
+              <h2><span>6</span>Engineering challenges and design decisions</h2>
+
+              <h3>6.1 Graph isolation and access control</h3>
+              <p>
+                The first guarantee we needed to build was graph access control. Given that every user has their own personal
+                graph and potentially many shared graphs, how do we guarantee that ingestion and retrieval target the correct
+                graphs?
+              </p>
+              <p>
+                Kairos started on Neo4j’s Community Edition, which only supports a single graph per database. This meant that
+                all episodes were ingested into the same graph, and there were no boundaries between individual user knowledge
+                and shared team-wide knowledge.
+              </p>
+              <p>To separate personal memory from shared memory, we had two options:</p>
+              <ul>
+                <li>Switch to a Graphiti database provider that supports multiple graphs in the same database. This would give us database-level isolation, but would require queries across multiple graphs to run as a two-step search-then-merge operation.</li>
+                <li>Continue using Neo4j, and divide the graph into sub-graphs with logical, enforceable boundaries. This would give us single-query searches across multiple graphs, but would require us to both implement the logical boundaries and the rules that enforced them.</li>
+              </ul>
+              <p>We chose the second option for two reasons:</p>
+              <ul>
+                <li>Neo4j is Graphiti’s most well-tested database backend, and would be the simplest option to continue development on.</li>
+                <li>An agent searching both personal and shared memory could continue doing so in a single query.</li>
+              </ul>
+              <p>
+                Graphiti provides a <code>group_id</code> field on all nodes and edges, which we used as a namespace for each
+                sub-graph. However, namespaces alone do not enforce authorization. To address that limitation, Kairos verifies
+                application ownership, restricts searches to requested graphs, and rejects any results outside that selection.
+              </p>
+              <p>This design decision raised another question: <strong>Who determines which graphs an individual user can access?</strong></p>
+              <p>
+                We decided that because an integrating application should know which graphs each of its users are allowed to
+                access, we would delegate end-user authorization to the application developer.
+              </p>
+              <p>
+                Agents connecting directly through MCP have no such backend in between, so we introduced per-developer graph
+                permissions for MCP tool calls.
+              </p>
+
+              <h3>6.2 Episode recovery and cross-database consistency</h3>
+              <p>
+                The second guarantee we needed to build was episode recovery. Given that ingestion can fail at any point in the
+                pipeline, how do we guarantee that failed episodes can be recovered?
+              </p>
+              <p>
+                We chose to use Postgres as the source of truth. Kairos saves every episode to Postgres first, before it can be
+                ingested by Graphiti. If ingestion fails at any point after that, the episode can be recovered and retried from
+                the Postgres record. Otherwise, Kairos waits for Graphiti to finish ingesting, then marks the Postgres record as
+                succeeded.
+              </p>
+              <p>
+                This design decision introduced a new failure scenario: What happens if Neo4j successfully stores an episode,
+                but Postgres fails to record that episode as succeeded?
+              </p>
+              <p>
+                Blindly retrying ingestion could incur unnecessary LLM costs and bloat Neo4j with duplicate episodes. To address
+                this, Kairos relies on three mechanisms:
+              </p>
+              <ul>
+                <li><strong>Idempotency</strong> prevents duplicate processing. Repeated requests with the same key and payload within 24 hours return the existing ingestion status without re-running extraction.</li>
+                <li><strong>Retries</strong> allow confirmed ingestion failures to be replayed from saved Postgres records.</li>
+                <li><strong>Reconciliation</strong> allows missing links between a pending-stuck Postgres episode and a confirmed successful ingestion to be repaired.</li>
+              </ul>
+
+              <h3>6.3 Cross-graph ingestion concurrency</h3>
+              <p>
+                The third guarantee we needed to build was safe concurrent ingestion. Given that each episode ingestion can
+                depend on the episodes ingested before it, how do we guarantee that concurrent ingestions do not corrupt each
+                other?
+              </p>
+              <p>
+                Our initial prototype answered this question with a global ingestion lock. Every episode ingestion queued behind
+                the same lock, regardless of graph. This solved the concurrency problem, but it also meant that Kairos could only
+                ingest one episode at a time. We needed sequential ingestion for episodes that could influence each other, and
+                concurrent ingestion for those that could not.
+              </p>
+              <p>
+                To solve this, we decided to keep each episode scoped to exactly one sub-graph, so an episode could never
+                influence any nodes or edges outside of its own sub-graph. Then, we replaced the global lock with a per-graph
+                lock. This allows Kairos to ingest episodes into the same graph one by one, while episodes in different graphs
+                are ingested in parallel.
               </p>
             </section>
 
-            <Stub id="s7" n="7" title="Engineering challenges and design decisions" />
-            <Stub id="s8" n="8" title="Future work" />
-            </Chapters>
+
+            <Stub id="s7" n="7" title="Future work" />
+          </Chapters>
           </article>
         </div>
       </div>
