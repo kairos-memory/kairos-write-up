@@ -193,7 +193,7 @@
 /* larger section headings so a new section is hard to miss */
 .look-min .prose h2 { font-size: 22px; letter-spacing: 0.03em; margin-bottom: 24px; }
 .look-min .prose h3 { font-size: 17px; letter-spacing: 0.03em; margin: 48px 0 12px; }
-.look-min .prose h4 { font-size: 14px; color: var(--ink-strong); margin: 32px 0 8px; }
+.look-min .prose h4 { font-size: 17px; color: var(--ink-strong); margin: 32px 0 8px; }
 .prose .code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .min-pill a[aria-current='page'] { color: var(--ink-strong); text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 520px) { .min-pill { gap: 0; } .min-pill a { padding: 8px 6px; } }
