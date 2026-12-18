@@ -348,3 +348,19 @@
 .dg-flabel.c5 .dg-rel { color: var(--c5); }
 
 .dg-fl.c4, .dg-fl.c5 { stroke: var(--ink-strong); } .dg-mk.c4, .dg-mk.c5 { fill: var(--ink-strong); }
+
+/* 4.2: system-design diagram */
+.ar-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.ar-tall { display: none; max-width: 420px; margin: 0 auto; }
+@media (max-width: 640px) { .ar-wide { display: none; } .ar-tall { display: block; } }
+.ar-box rect, .ar-box path, .ar-box ellipse { fill: var(--bg); stroke: var(--ink-strong); stroke-width: 1.5; }
+.ar-box.soft rect { fill: var(--surface-2); stroke: var(--rule); }
+.ar-box.hl rect { stroke: var(--now); stroke-width: 2; }
+.ar-db path, .ar-db ellipse { fill: var(--surface-2); }
+.ar-t { font: 600 14px var(--sans); fill: var(--ink-strong); }
+.ar-s { font: 400 11.5px var(--mono); fill: var(--muted); }
+.ar-k { font: 500 11px var(--dgf); letter-spacing: 0.08em; text-transform: uppercase; fill: var(--muted); }
+.ar-line { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.ar-mk { fill: var(--ink); }
+.ar-bound { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.ar-note { font-size: 10.5px; }
