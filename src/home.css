@@ -232,3 +232,45 @@ main.lay-bleed .team { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .bleed-duck { position: absolute; left: 1.312em; top: 0.57em; height: 0.17em; width: auto; }
 .duck-line { fill: #2b2412; }
 .duck-body { fill: #fddc71; }
+
+/* ---------- Laptop fit ----------
+   On laptop-sized screens (wide but not tall) the whole landing page fits in one screen:
+   tighter spacing, compact cards with the foot beside the title, and a one-line team row. */
+@media (min-width: 1100px) and (max-height: 1200px) {
+  main.lay-bleed .hero { padding-bottom: 12px !important; }
+  /* the banner's line box runs ~40px below its letters; pull the tagline up into that space */
+  main.lay-bleed .bleed-line { margin-top: calc(-0.1 * 29.7 * var(--vw, 1vw)); position: relative; }
+  main.lay-bleed .band { padding: 14px 0 0 !important; }
+  main.lay-bleed .band:last-child { padding-bottom: 18px !important; }
+  main.lay-bleed .band-title { font-size: 15px !important; margin: 0 0 4px !important; }
+  main.lay-bleed .flow-fig-wide { margin: 0 auto; aspect-ratio: auto !important; }
+  main.lay-bleed .flow-fig-wide { display: flex; justify-content: center; }
+  /* the graph shrinks with the screen height, never below 200px, never above its natural size */
+  main.lay-bleed .flow-fig-wide svg.flow-graph { width: auto !important; height: clamp(200px, calc(100vh - 262px - 25vw), min(19vw, 270px)) !important; max-width: 100%; }
+  .home-index-item { padding-top: 12px !important; padding-bottom: 10px !important; gap: 4px !important; position: relative; }
+  .home-index-name { font-size: 15px; }
+  .home-index-summary { font-size: 13.5px; line-height: 1.45; }
+  .home-index-arrow { position: absolute; top: 12px; right: 18px; width: 24px; }
+  #team .wrap { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 40px; }
+  #team .band-title { margin: 0 !important; }
+  main.lay-bleed .team { gap: 16px; }
+  main.lay-bleed .team li { align-items: center; gap: 10px; }
+  main.lay-bleed .avatar { width: 34px; height: 34px; }
+  main.lay-bleed .team h3 { font-size: 14px; margin: 0; }
+  main.lay-bleed .team p { font-size: 13px; }
+}
+
+/* doc card icons: phones only */
+.home-index-name { display: inline-flex; align-items: center; gap: 10px; }
+.home-index-icon { display: none; flex: none; color: var(--ink-strong); }
+@media (max-width: 640px) { .home-index-icon { display: block; } }
+
+/* ---------- phones: no graph, compact doc cards ---------- */
+@media (max-width: 640px) {
+  .band-flow { display: none; }
+  /* each card shrinks to one tappable row: icon, name, foot */
+  .home-index-item { padding: 0 40px 0 0 !important; min-height: 56px; justify-content: center; gap: 0 !important; position: relative; }
+  .home-index-name { font-size: 15px; }
+  .home-index-summary { display: none; }
+  .home-index-arrow { position: absolute; right: 4px; top: 50%; width: 22px; margin-top: -8px; }
+}

@@ -41,7 +41,9 @@ const TALL = (() => {
   pos['Open source'] = [190, 36]
   pos['Self-hosted'] = [190, 104]
   pos['Python SDK'] = [200, pos['HTTP API'][1] + 72]
-  return { pos, x0: 0, w: 360, h: pos['AI agents'][1] + 30, rk: 30, names: 'right' }
+  // the narrow graph stops at Graphiti, so it stays short when it builds downwards
+  const keep = ['Kairos', 'Open source', 'Self-hosted', 'Episodes', 'Graphiti']
+  return { pos, x0: 0, w: 360, h: pos['Graphiti'][1] + 30, rk: 30, names: 'right', edges: EDGES.filter(([a, , b]) => keep.includes(a) && keep.includes(b)) }
 })()
 
 function edge(L, a, b) {
@@ -67,10 +69,11 @@ function edge(L, a, b) {
 }
 
 function Graph({ L }) {
-  const at = EDGES.map((_, i) => 0.6 + i * STEP)
+  const E = L.edges || EDGES
+  const at = E.map((_, i) => 0.6 + i * STEP)
   const appear = { Kairos: 0.2 }
-  EDGES.forEach(([, , b], i) => { if (appear[b] === undefined) appear[b] = at[i] + 0.28 })
-  const order = ['Kairos', ...EDGES.map(([, , b]) => b)]
+  E.forEach(([, , b], i) => { if (appear[b] === undefined) appear[b] = at[i] + 0.28 })
+  const order = ['Kairos', ...E.map(([, , b]) => b)]
   return (
     <svg className={`flow-graph flow-${L.names === 'below' ? 'wide' : 'tall'}`} viewBox={`${L.x0} 0 ${L.w} ${L.h}`} aria-hidden="true">
       <defs>
@@ -78,7 +81,7 @@ function Graph({ L }) {
           <path d="M0 1 L9 5 L0 9 Z" className="story-mk" />
         </marker>
       </defs>
-      {EDGES.map(([a, rel, b], i) => {
+      {E.map(([a, rel, b], i) => {
         const g = edge(L, a, b)
         return (
           <g key={i} className="story-edge" style={{ '--d': `${at[i]}s` }}>

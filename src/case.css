@@ -102,3 +102,21 @@
 .video-soon { border: 1.5px dashed var(--rule); border-radius: 10px; aspect-ratio: 16 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin: 28px 0; }
 .video-soon .video-soon-t { margin: 0; font: 600 18px var(--sans); color: var(--muted); }
 .prose .cs-hr { border: 0; border-top: 1px solid var(--rule); margin: 36px 0; max-width: 66ch; }
+
+/* Bottom chapter bar for screens without the side menu */
+.cs-bottom { display: none; }
+@media (max-width: 1079px) {
+  .cs-bottom {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px;
+    height: 48px; padding: 0 clamp(12px, 3vw, 40px) env(safe-area-inset-bottom);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid var(--rule);
+    font: 500 12px var(--mono); letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .cs-bottom a { color: var(--ink-strong); text-decoration: none !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 44px; display: flex; align-items: center; }
+  .cs-bottom-next { justify-content: flex-end; }
+  .cs-bottom-n { color: var(--muted); }
+  .look-min main { padding-bottom: 56px; }
+}

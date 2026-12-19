@@ -14,13 +14,20 @@ function Node({ label, sub, dim, small, c }) {
   )
 }
 
+// A timestamp pair ("valid_at: X · invalid_at: Y") renders as two halves so phones can stack them
+function Ts({ t }) {
+  if (typeof t !== 'string' || !t.includes(' · ')) return t
+  const [a, b] = t.split(' · ')
+  return <><span className="ts-a">{a}</span><span className="ts-sep"> · </span><span className="ts-b">{b}</span></>
+}
+
 function Edge({ rel, meta = [], state = '', both = false }) {
   return (
     <div className={`dg-edge ${state}${both ? ' both' : ''}`}>
       <span className="dg-line" aria-hidden="true" />
       {rel && <span className="dg-rel">{rel}</span>}
       {meta.map((m) => (
-        <span key={m.key || m.t} className={`dg-meta ${m.k || ''}`}>{m.t}</span>
+        <span key={m.key || m.t} className={`dg-meta ${m.k || ''}`}><Ts t={m.t} /></span>
       ))}
     </div>
   )
@@ -58,9 +65,9 @@ function Fork({ a, aC, edges, nodes }) {
         </svg>
         {edges.map((e, i) => (
           <div key={i} className={`dg-flabel ${i === 0 ? 'up' : 'down'} ${e.state || ''}`}>
-            {i === 0 && (e.meta || []).map((m) => <span key={m.t} className={`dg-meta ${m.k || ''}`}>{m.t}</span>)}
+            {i === 0 && (e.meta || []).map((m) => <span key={m.t} className={`dg-meta ${m.k || ''}`}><Ts t={m.t} /></span>)}
             <span className="dg-rel">{e.rel}</span>
-            {i === 1 && (e.meta || []).map((m) => <span key={m.t} className={`dg-meta ${m.k || ''}`}>{m.t}</span>)}
+            {i === 1 && (e.meta || []).map((m) => <span key={m.t} className={`dg-meta ${m.k || ''}`}><Ts t={m.t} /></span>)}
           </div>
         ))}
       </div>
@@ -400,7 +407,7 @@ export function GraphFixes() {
         <p className="dg-say dg-gf-say"><span className="dg-say-who">Ivy</span>I retired from my job.</p>
         <Triple a="Ivy" rel="Works at" b="Google" state="retired" bDim
           meta={[
-            { key: 'event', t: <>valid_at: Feb 3 · <b className="ts-hl">invalid_at: Jun 1</b></>, k: 'retired ts' },
+            { key: 'event', t: <><span className="ts-a">valid_at: Feb 3</span><span className="ts-sep"> · </span><b className="ts-hl ts-b">invalid_at: Jun 1</b></>, k: 'retired ts' },
             { t: 'created_at: Feb 5 · expired_at: Jun 2', k: 'retired ts' },
           ]} />
       </div>

@@ -26,6 +26,14 @@ function useWide() {
   return wide
 }
 
+// Small line icons for the three doc cards: an open book, a terminal prompt, and code braces
+function DocIcon({ href }) {
+  const p = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, className: 'home-index-icon' }
+  if (href === '#case-study') return <svg {...p}><path d="M3 5.5C5.5 4.5 9 4.5 12 6.5c3-2 6.5-2 9-1v13c-2.5-1-6-1-9 1-3-2-6.5-2-9-1z" /><path d="M12 6.5v13" /></svg>
+  if (href === '#quick-start') return <svg {...p}><rect x="3" y="4.5" width="18" height="15" rx="2" /><path d="M7 10l3 2.5L7 15" /><path d="M12.5 15H17" /></svg>
+  return <svg {...p}><path d="M8.5 4.5C6 4.5 6 6 6 8s-.5 3.5-2.5 4c2 .5 2.5 2 2.5 4s0 3.5 2.5 3.5" /><path d="M15.5 4.5C18 4.5 18 6 18 8s.5 3.5 2.5 4c-2 .5-2.5 2-2.5 4s0 3.5-2.5 3.5" /></svg>
+}
+
 export default function Home({ tones }) {
   const wide = useWide()
   return (
@@ -47,7 +55,7 @@ export default function Home({ tones }) {
         </div>
       </section>
 
-      <section className={`region band ${tones.read}`}>
+      <section className={`region band band-flow ${tones.read}`}>
         <div className="wrap">
           <h2 className="band-title">How Kairos works</h2>
         </div>
@@ -59,7 +67,7 @@ export default function Home({ tones }) {
           <nav className="home-index">
             {DOCS.map(([href, name, summary]) => (
               <a key={href} href={href} className="home-index-item">
-                <span className="home-index-name">{name}</span>
+                <span className="home-index-name"><DocIcon href={href} />{name}</span>
                 <span className="home-index-summary">{summary}</span>
                 <DuckFoot className="home-index-arrow" />
               </a>

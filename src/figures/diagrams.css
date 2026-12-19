@@ -364,3 +364,17 @@
 .ar-mk { fill: var(--ink); }
 .ar-bound { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
 .ar-note { font-size: 10.5px; }
+
+/* ---------- phones: nothing in a figure below 11px ---------- */
+@media (max-width: 560px) {
+  .dg-meta.ts { font-size: 11px; padding: 0 2px; }
+  .dg-meta.ts .ts-sep { display: none; }
+  .dg-meta.ts .ts-a, .dg-meta.ts .ts-b { display: block; }
+  .dg-rel { font-size: 11px; }
+  .ct-who, .fh .ct-who, .fh .fh-req-k, .fh-req-k, .fh-skip { font-size: 11px; }
+  .ar-tall .ar-k { font-size: 12px; }
+  .dg-cmp table { font-size: 11px; letter-spacing: 0.02em; }
+  .dg-cmp thead .dg-rel { font-size: 11px; padding: 3px 4px; }
+  .dg-cmp th, .dg-cmp td { padding-left: 3px; padding-right: 3px; }
+  .dg-cmp-txt { font-size: 11px; }
+}

@@ -46,9 +46,15 @@
   .bx-lab { grid-column: 1 / -1; }
   .bx-blocks { gap: 24px; }
 }
+/* phones: the scatter is redrawn narrow and lists its points in a legend under the chart */
+.bx-legend { list-style: none; margin: 12px 0 0 !important; padding: 0 !important; display: grid; gap: 6px; max-width: none !important; }
+.bx-legend li { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 10px; margin: 0 !important; padding: 0 !important; font: 500 12.5px var(--dgf); }
+.bx-legend-n { text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-strong); }
+.bx-legend-v { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bx-legend .ours .bx-legend-v, .bx-legend li.ours .bx-legend-v { color: var(--ink-strong); font-weight: 700; }
 @media (max-width: 640px) {
-  .bx:has(.bx-svg) { overflow-x: auto; }
-  .bx-svg { min-width: 560px; }
+  .bx-tick, .bx-axis { font-size: 11.5px; }
+  .bx-src { font-size: 12.5px; }
 }
 .bx-row:not(.db) .bx-val { min-width: 6.5em; text-align: right; }
 .bx-bar.neg { border-radius: 4px 0 0 4px; }
@@ -83,3 +89,4 @@
 .bx-src li { display: flex; align-items: baseline; gap: 8px; }
 .bx-sws { display: inline-flex; gap: 3px; flex: none; transform: translateY(1px); }
 .bx-sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--co); }
+@media (max-width: 640px) { .bx-better { font-size: 12px; } }

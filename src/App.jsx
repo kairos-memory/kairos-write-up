@@ -75,7 +75,7 @@ export default function App() {
   )
 }
 
-// Minimal look: one small floating bar instead of a top nav.
+// Minimal look: a thin bar fixed across the top of the page.
 function MinNav({ page, tone, dark, onToggleTheme }) {
   const link = (href, id, label) => (
     <a href={href} aria-current={page === id ? 'page' : undefined}>{label}</a>
@@ -85,10 +85,15 @@ function MinNav({ page, tone, dark, onToggleTheme }) {
       <a href="#home" className="min-here">
         <Duck className="pill-duck" /> <LogoWord text="Kairos" />
       </a>
-      {link('#case-study', 'case-study', 'Case study')}
-      {link('#quick-start', 'quick-start', 'Quick start')}
-      {link('#api', 'api', 'API')}
-      <a href="https://github.com/kairos-memory/kairos">GitHub</a>
+      {/* The landing page has its own buttons, so the page links only show on the other pages, centred in the bar */}
+      {page !== 'home' && (
+        <span className="min-links">
+          {link('#case-study', 'case-study', 'Case study')}
+          {link('#quick-start', 'quick-start', 'Quick start')}
+          {link('#api', 'api', 'API')}
+          <a href="https://github.com/kairos-memory/kairos">GitHub</a>
+        </span>
+      )}
       <button type="button" className="theme-toggle" onClick={onToggleTheme} aria-pressed={dark} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
         {dark ? <SunIcon /> : <MoonIcon />}
       </button>

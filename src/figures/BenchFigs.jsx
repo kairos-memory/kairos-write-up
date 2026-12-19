@@ -1,4 +1,18 @@
+import { useEffect, useState } from 'react'
 import './bench.css'
+
+// Phones get their own chart geometry, so the SVG is drawn close to 1:1 instead of being shrunk
+const NARROW_QUERY = '(max-width: 640px)'
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(NARROW_QUERY).matches)
+  useEffect(() => {
+    const mq = matchMedia(NARROW_QUERY)
+    const on = () => setNarrow(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return narrow
+}
 
 // Section 6 benchmarking charts. Numbers from kairos-benchmarking-compilation.md (Dec 10, 2026); Supermemory from supermemory.ai/research (Nov 2026).
 
@@ -46,7 +60,9 @@ function Sources({ lines }) {
 // accuracy and token count, under the point.
 const tok = (v) => `${(v / 1000).toFixed(1)}k tok`
 function Scatter({ title, pts, xTicks, xMin, xMax, yMin, yMax, yTicks, xLabel, linear = false, note, sources }) {
-  const W = 640, H = 340, L = 48, R = 24, T = 16, B = 44
+  const narrow = useNarrow()
+  // On phones the point labels would collide, so the points carry colour only and a legend lists the values
+  const W = narrow ? 360 : 640, H = narrow ? 300 : 340, L = narrow ? 40 : 48, R = narrow ? 12 : 24, T = 16, B = 44
   const x = linear
     ? (v) => L + ((v - xMin) / (xMax - xMin)) * (W - L - R)
     : (v) => L + ((Math.log10(v) - Math.log10(xMin)) / (Math.log10(xMax) - Math.log10(xMin))) * (W - L - R)
@@ -78,16 +94,29 @@ function Scatter({ title, pts, xTicks, xMin, xMax, yMin, yMax, yTicks, xLabel, l
           return (
             <g key={p.label} className={`${p.ours ? 'ours' : ''}${p.co ? ` co-${p.co}` : ''}`}>
               <circle className="bx-dot" cx={cx} cy={cy} r={p.ours ? 7 : 5.5} />
+              {!narrow && <>
               <text className="bx-pl" x={lx} y={ly} textAnchor={anchor}>
                 {name}{model && <tspan className="bx-model">, {model}</tspan>}
               </text>
               <text className="bx-pv" x={lx} y={ly + 15} textAnchor={anchor}>
                 {p.y.toFixed(1)}% · {p.tok || tok(p.x)}
               </text>
+              </>}
             </g>
           )
         })}
       </svg>
+      {narrow && (
+        <ul className="bx-legend">
+          {pts.map((p) => (
+            <li key={p.label} className={`${p.ours ? 'ours ' : ''}co-${p.co || 'graphiti'}`}>
+              <span className="bx-sw" aria-hidden="true" />
+              <span className="bx-legend-n">{p.label.split(', ')[0]}</span>
+              <span className="bx-legend-v">{p.y.toFixed(1)}% · {p.tok || tok(p.x)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       {note && <p className="dg-k bx-note">{note}</p>}
       {sources && <Sources lines={sources} />}
     </figure>

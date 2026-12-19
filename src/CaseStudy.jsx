@@ -42,6 +42,12 @@ function Chapters({ current, children }) {
           </a>
         )}
       </nav>
+      {/* Below 1080px the side menu is hidden, so a thin bar pinned to the bottom of the screen moves between chapters */}
+      <nav className="cs-bottom" aria-label="Chapter navigation">
+        {prev ? <a href={`#case-study/${prev.id}`} className="cs-bottom-prev">← {prev.title}</a> : <span />}
+        <span className="cs-bottom-n">{TOC[i].n}/{TOC.length}</span>
+        {next ? <a href={`#case-study/${next.id}`} className="cs-bottom-next">{next.title} →</a> : <span />}
+      </nav>
     </>
   )
 }
@@ -54,13 +60,6 @@ export default function CaseStudy({ tones, section = TOC[0].id }) {
         <div className="wrap">
           <div className="bleed-row cs-banner" aria-hidden="true"><span className="bleed-name">Kairos<Duck className="bleed-duck" /></span></div>
           <h1>Kairos case study</h1>
-          <nav className="cs-jump" aria-label="Sections">
-            {TOC.map((t) => (
-              <a key={t.id} href={`#case-study/${t.id}`} aria-current={active === t.id ? 'true' : undefined} className={t.draft ? 'draft' : ''}>
-                {t.n}. {t.title}
-              </a>
-            ))}
-          </nav>
         </div>
       </section>
 
